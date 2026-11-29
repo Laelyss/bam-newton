@@ -9,30 +9,30 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   LECTEUR DE DICTÉE 
+   LECTEUR DE DICTÉE
    ========================================================= */
 
 /* ---------- Couleurs ---------- */
 :root {
-  --ink: #7d8487;  --ink-2: #8c9396;  --ink-3: #959c9f;  --noise: #8f989a;
-  --active: #5b8de0;
+  --ink: #6d7477;  --ink-2: #7d8487;  --ink-3: #8b9295;  --noise: #859092;
+  --active: #3a7ad6;
   --wave-off: rgba(128,132,134,.32);  /* barres non lues */
   --rule: rgba(128,132,134,.28);      /* filet sous l'en-tête */
   --hover: rgba(128,132,134,.10);     /* survol d'un segment */
-  --btn-bg: #7d8487;  --btn-fg: rgba(255,255,255,.92);
-  --sp-a: #5f9aa0;  --sp-b: #c08a3e;  /* locuteurs : Dr Albers, Ilse */
+  --btn-bg: #6d7477;  --btn-fg: rgba(255,255,255,.92);
+  --sp-a: #4f8a90;  --sp-b: #b07a2e;  /* locuteurs : Dr Albers, Ilse */
   /* noms de chapitres : couleur du chapitre éclaircie pour rester lisible */
   --chap-mix: 70%;  --chap-light: #b8bec0;
 }
 :root[data-theme="clair"] {
-  --ink:#24292b; --ink-2:#6f7577; --ink-3:#8a9092; --noise:#7d898b;
-  --active:#2f6fd0; --wave-off:#cfd2d0; --rule:rgba(40,40,35,.14); --hover:rgba(40,40,35,.05);
-  --btn-bg:#24292b; --btn-fg:#ecebe7; --sp-a:#3f6f73; --sp-b:#b07a2e; --chap-mix:100%;
+  --ink:#1c2224; --ink-2:#4b5356; --ink-3:#656d70; --noise:#576466;
+  --active:#2f6fd0; --wave-off:#d6d9d7; --rule:rgba(40,40,35,.16); --hover:rgba(40,40,35,.06);
+  --btn-bg:#1c2224; --btn-fg:#f2f1ed; --sp-a:#2e666a; --sp-b:#a06c20; --chap-mix:100%;
 }
 :root[data-theme="sombre"] {
-  --ink:#dfe3e2; --ink-2:#a9b0b2; --ink-3:#8d9597; --noise:#8f999b;
-  --active:#7fa9f0; --wave-off:rgba(255,255,255,.18); --rule:rgba(255,255,255,.14); --hover:rgba(255,255,255,.06);
-  --btn-bg:#dfe3e2; --btn-fg:#1d2022; --sp-a:#7fb3b7; --sp-b:#d8a35a; --chap-mix:50%; --chap-light:#e0e4e3;
+  --ink:#eef1f0; --ink-2:#bfc7c9; --ink-3:#9ea8ab; --noise:#a5afb1;
+  --active:#8ab6f5; --wave-off:rgba(255,255,255,.20); --rule:rgba(255,255,255,.16); --hover:rgba(255,255,255,.07);
+  --btn-bg:#eef1f0; --btn-fg:#15181a; --sp-a:#8cc0c4; --sp-b:#e2ae63; --chap-mix:50%; --chap-light:#e0e4e3;
 }
 
 /* ---------- Page : transparente, taille fixe 585 × 860 ---------- */
@@ -78,10 +78,10 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .seg { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 6px; border-radius: 5px; cursor: pointer; transition: opacity .3s; }
 .seg:hover { background: var(--hover); }
 .seg .h { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; padding-top: 2px; }
-.seg .t { font-size: 9.5px; color: var(--ink-3); }
+.seg .t { font-size: 10px; color: var(--ink-3); }
 .seg.on .t { color: var(--active); }
-.seg .ch { font-size: 9.5px; white-space: nowrap; color: color-mix(in srgb, var(--c) var(--chap-mix), var(--chap-light)); }
-.seg .p { font-size: 12.5px; line-height: 1.6; text-wrap: pretty; }
+.seg .ch { font-size: 10px; white-space: nowrap; color: color-mix(in srgb, var(--c) var(--chap-mix), var(--chap-light)); }
+.seg .p { font-size: 13px; line-height: 1.65; text-wrap: pretty; }
 .seg .qui { font-size: 10px; font-weight: 500; margin-right: 7px; }
 .seg .bruit { font-style: italic; color: var(--noise); }
 </style>
@@ -223,7 +223,7 @@ function render() {
   const cur = chapAt(act);
   for (const { s, el } of segEls) {
     el.classList.toggle('on', s.a === act);
-    el.style.opacity = s.a === act ? '1' : s.a < act ? '.55' : '.8';
+    el.style.opacity = s.a === act ? '1' : s.a < act ? '.7' : '.88';
   }
   for (const { c, el } of chapEls) el.classList.toggle('on', c === cur);
   bars.forEach((el, i) => { el.style.background = WAVE[i].t < act ? chapAt(WAVE[i].t).c : ''; });
