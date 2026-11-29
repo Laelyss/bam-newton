@@ -9,30 +9,29 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   LECTEUR DE DICTÉE
+   LECTEUR DE DICTÉE 
    ========================================================= */
 
 /* ---------- Couleurs ---------- */
+/* Thème clair : par défaut, et pour ?theme=clair */
 :root {
-  --ink: #6d7477;  --ink-2: #7d8487;  --ink-3: #8b9295;  --noise: #859092;
-  --active: #3a7ad6;
-  --wave-off: rgba(128,132,134,.32);  /* barres non lues */
-  --rule: rgba(128,132,134,.28);      /* filet sous l'en-tête */
-  --hover: rgba(128,132,134,.10);     /* survol d'un segment */
-  --btn-bg: #6d7477;  --btn-fg: rgba(255,255,255,.92);
-  --sp-a: #4f8a90;  --sp-b: #b07a2e;  /* locuteurs : Dr Albers, Ilse */
-  /* noms de chapitres : couleur du chapitre éclaircie pour rester lisible */
-  --chap-mix: 70%;  --chap-light: #b8bec0;
+  --ink:#24292b; --ink-2:#5f6668; --ink-3:#7d8486; --noise:#707c7e;
+  --active:#2f6fd0; --wave-off:#cfd2d0; --rule:rgba(40,40,35,.14); --hover:rgba(40,40,35,.05);
+  --btn-bg:#24292b; --btn-fg:#ecebe7; --sp-a:#3f6f73; --sp-b:#b07a2e; --chap-mix:100%;
 }
-:root[data-theme="clair"] {
-  --ink:#1c2224; --ink-2:#4b5356; --ink-3:#656d70; --noise:#576466;
-  --active:#2f6fd0; --wave-off:#d6d9d7; --rule:rgba(40,40,35,.16); --hover:rgba(40,40,35,.06);
-  --btn-bg:#1c2224; --btn-fg:#f2f1ed; --sp-a:#2e666a; --sp-b:#a06c20; --chap-mix:100%;
+/* Thème sombre : automatique (préférence système) ou forcé.
+   Texte et indications remontés en contraste pour un confort de lecture. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ink:#e8ecec; --ink-2:#b7bfc2; --ink-3:#9ba4a7; --noise:#9ba6a8;
+    --active:#8db4f2; --wave-off:rgba(255,255,255,.20); --rule:rgba(255,255,255,.16); --hover:rgba(255,255,255,.07);
+    --btn-bg:#e8ecec; --btn-fg:#1d2022; --sp-a:#82b8bc; --sp-b:#dda75f; --chap-mix:50%; --chap-light:#e8ecec;
+  }
 }
 :root[data-theme="sombre"] {
-  --ink:#eef1f0; --ink-2:#bfc7c9; --ink-3:#9ea8ab; --noise:#a5afb1;
-  --active:#8ab6f5; --wave-off:rgba(255,255,255,.20); --rule:rgba(255,255,255,.16); --hover:rgba(255,255,255,.07);
-  --btn-bg:#eef1f0; --btn-fg:#15181a; --sp-a:#8cc0c4; --sp-b:#e2ae63; --chap-mix:50%; --chap-light:#e0e4e3;
+  --ink:#e8ecec; --ink-2:#b7bfc2; --ink-3:#9ba4a7; --noise:#9ba6a8;
+  --active:#8db4f2; --wave-off:rgba(255,255,255,.20); --rule:rgba(255,255,255,.16); --hover:rgba(255,255,255,.07);
+  --btn-bg:#e8ecec; --btn-fg:#1d2022; --sp-a:#82b8bc; --sp-b:#dda75f; --chap-mix:50%; --chap-light:#e8ecec;
 }
 
 /* ---------- Page : transparente, taille fixe 585 × 860 ---------- */
@@ -66,6 +65,10 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .legende span { display: flex; gap: 5px; align-items: center; }
 .legende i { width: 6px; height: 6px; border-radius: 50%; }
 
+/* bouton de bascule clair / sombre */
+.bascule { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--rule); background: none; color: var(--ink-2); font-size: 11px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.bascule:hover { color: var(--ink); border-color: var(--ink-2); }
+
 /* chapitres */
 .chapitres { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .chapitres span { display: flex; gap: 5px; align-items: center; font-size: 10.5px; color: var(--ink-3); cursor: pointer; white-space: nowrap; }
@@ -78,10 +81,10 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .seg { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 6px; border-radius: 5px; cursor: pointer; transition: opacity .3s; }
 .seg:hover { background: var(--hover); }
 .seg .h { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; padding-top: 2px; }
-.seg .t { font-size: 10px; color: var(--ink-3); }
+.seg .t { font-size: 9.5px; color: var(--ink-3); }
 .seg.on .t { color: var(--active); }
-.seg .ch { font-size: 10px; white-space: nowrap; color: color-mix(in srgb, var(--c) var(--chap-mix), var(--chap-light)); }
-.seg .p { font-size: 13px; line-height: 1.65; text-wrap: pretty; }
+.seg .ch { font-size: 9.5px; white-space: nowrap; color: color-mix(in srgb, var(--c) var(--chap-mix), var(--chap-light)); }
+.seg .p { font-size: 12.5px; line-height: 1.6; text-wrap: pretty; }
 .seg .qui { font-size: 10px; font-weight: 500; margin-right: 7px; }
 .seg .bruit { font-style: italic; color: var(--noise); }
 </style>
@@ -99,6 +102,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
         <span><i style="background:var(--sp-b)"></i>Ilse</span>
         <span style="font-style:italic">bruits de la pièce</span>
       </span>
+      <button class="bascule" id="bascule" type="button" aria-label="Changer de thème">☾</button>
     </div>
     <div class="chapitres" id="chapitres"></div>
   </div>
@@ -110,9 +114,36 @@ html, body { margin: 0; padding: 0; background: transparent; }
    Pas de vrai fichier audio : la « lecture » est simulée par `act`,
    la seconde de début du segment actif. */
 
-// Thème forcé par l'adresse : ?theme=clair ou ?theme=sombre
-const theme = new URLSearchParams(location.search).get('theme');
-if (theme === 'clair' || theme === 'sombre') document.documentElement.dataset.theme = theme;
+// ---------- Thème ----------
+// Priorité : ?theme=clair|sombre, puis dernier choix mémorisé du visiteur,
+// sinon automatique : clair ou sombre selon la préférence système.
+const root = document.documentElement;
+const urlTheme = new URLSearchParams(location.search).get('theme');
+if (urlTheme === 'clair' || urlTheme === 'sombre') root.dataset.theme = urlTheme;
+else {
+  try {
+    const saved = localStorage.getItem('lecteur-theme');
+    if (saved === 'clair' || saved === 'sombre') root.dataset.theme = saved;
+  } catch (e) { /* stockage indisponible : on reste en automatique */ }
+}
+
+// Bascule d'un clic : passe au thème opposé à celui actuellement affiché.
+const themeBtn = document.getElementById('bascule');
+const themeActuel = () => root.dataset.theme
+  ? root.dataset.theme
+  : (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair');
+
+function majBascule() {
+  const sombre = themeActuel() === 'sombre';
+  themeBtn.textContent = sombre ? '☀' : '☾';
+  themeBtn.title = sombre ? 'Passer en thème clair' : 'Passer en thème sombre';
+}
+themeBtn.addEventListener('click', () => {
+  root.dataset.theme = themeActuel() === 'sombre' ? 'clair' : 'sombre';
+  try { localStorage.setItem('lecteur-theme', root.dataset.theme); } catch (e) {}
+  majBascule();
+});
+majBascule();
 
 // ---------- Données ----------
 const TOTAL = 201;
@@ -223,7 +254,7 @@ function render() {
   const cur = chapAt(act);
   for (const { s, el } of segEls) {
     el.classList.toggle('on', s.a === act);
-    el.style.opacity = s.a === act ? '1' : s.a < act ? '.7' : '.88';
+    el.style.opacity = s.a === act ? '1' : s.a < act ? '.55' : '.8';
   }
   for (const { c, el } of chapEls) el.classList.toggle('on', c === cur);
   bars.forEach((el, i) => { el.style.background = WAVE[i].t < act ? chapAt(WAVE[i].t).c : ''; });
