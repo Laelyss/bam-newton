@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   LECTEUR DE DICTÉE 
+   LECTEUR DE DICTÉE —
    ========================================================= */
 
 /* ---------- Couleurs ---------- */
@@ -36,11 +36,13 @@
 
 /* ---------- Page : transparente, taille fixe 585 × 860 ---------- */
 /* color-scheme : indispensable contre le rectangle blanc de Chrome.
-   Le forum déclare color-scheme: dark/light sur sa racine ; si le document
-   de l'iframe ne déclare pas le même, Chrome peint un canvas opaque derrière.
-   En déclarant light dark des deux côtés (page + balise iframe), les deux
-   résolvent le même scheme selon l'OS : plus jamais de fond opaque. */
-html, body { margin: 0; padding: 0; background: transparent; color-scheme: light dark; }
+   Le forum déclare color-scheme: dark sur sa racine, et cette propriété
+   se transmet à la balise iframe. Si le document embarqué déclare autre
+   chose (ou rien), Chrome peint un canvas opaque derrière le contenu.
+   On épingle donc « light » des DEUX côtés : sur la racine ici, et en
+   style inline sur la balise iframe dans le post. Tant que les deux
+   correspondent, le canvas reste transparent, quel que soit le thème. */
+html, body { margin: 0; padding: 0; background: transparent; color-scheme: light; }
 * { box-sizing: border-box; }
 .lecteur {
   width: 100%; max-width: 585px; height: 100vh; max-height: 860px; margin: 0 auto;
@@ -120,17 +122,34 @@ html, body { margin: 0; padding: 0; background: transparent; color-scheme: light
    la seconde de début du segment actif. */
 
 // ---------- Thème ----------
-// Priorité : ?theme=clair|sombre, puis dernier choix mémorisé du visiteur,
-// sinon automatique : clair ou sombre selon la préférence système.
+// Priorité : ?theme=clair|sombre, puis dernier choix mémorisé (bouton ☾/☀),
+// puis thème annoncé par le forum (postMessage), sinon préférence système.
 const root = document.documentElement;
 const urlTheme = new URLSearchParams(location.search).get('theme');
+const choixManuel = (() => {
+  try { return localStorage.getItem('lecteur-theme'); } catch (e) { return null; }
+})();
 if (urlTheme === 'clair' || urlTheme === 'sombre') root.dataset.theme = urlTheme;
-else {
-  try {
-    const saved = localStorage.getItem('lecteur-theme');
-    if (saved === 'clair' || saved === 'sombre') root.dataset.theme = saved;
-  } catch (e) { /* stockage indisponible : on reste en automatique */ }
+else if (choixManuel === 'clair' || choixManuel === 'sombre') root.dataset.theme = choixManuel;
+
+// Applique un thème ET aligne color-scheme sur celui du forum.
+// Cet alignement est ce qui empêche Chrome de peindre son canvas
+// opaque (le fameux fond blanc) derrière l'iframe.
+function appliquerTheme(scheme) {   // scheme : 'light' | 'dark'
+  root.dataset.theme = scheme === 'dark' ? 'sombre' : 'clair';
+  root.style.colorScheme = scheme;
+  majBascule();
 }
+
+// Pont avec le forum : le lecteur annonce qu'il est prêt (« lecteurReady »),
+// le forum répond avec son thème courant et à chaque bascule clair/sombre.
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || (d.lecteurTheme !== 'light' && d.lecteurTheme !== 'dark')) return;
+  if (urlTheme || choixManuel) return;   // un choix explicite reste prioritaire
+  appliquerTheme(d.lecteurTheme);
+});
+try { parent.postMessage({ lecteurReady: true }, '*'); } catch (e) {}
 
 // Bascule d'un clic : passe au thème opposé à celui actuellement affiché.
 const themeBtn = document.getElementById('bascule');
