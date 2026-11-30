@@ -3,291 +3,335 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecteur — woller_07-143</title>
+<title>Lecteur de dictée — Woller (21c)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* =========================================================
-   LECTEUR DE DICTÉE 
-   ========================================================= */
 
-/* ---------- Couleurs ---------- */
-:root {
-  --ink:#24292b; --ink-2:#5f6668; --ink-3:#7d8486; --noise:#707c7e;
-  --active:#2f6fd0; --wave-off:#cfd2d0; --rule:rgba(40,40,35,.14); --hover:rgba(40,40,35,.05);
-  --btn-bg:#24292b; --btn-fg:#ecebe7; --sp-a:#3f6f73; --sp-b:#b07a2e;
-}
+/* Lecteur de dictée —  */
+html, body { margin: 0; background: transparent; color-scheme: light; }
+.ld { width: 585px; height: 860px; display: flex; flex-direction: column; font-family: 'IBM Plex Sans', sans-serif; color: #24292b; box-sizing: border-box; }
+.ld *, .ld *::before, .ld *::after { box-sizing: border-box; }
+.ld button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+.ld button:focus-visible { outline: 2px solid #3f6f73; outline-offset: 2px; }
 
-/* ---------- Page : transparente, taille fixe 585 × 860 ---------- */
-/* color-scheme : indispensable contre le rectangle blanc de Chrome.
-   Le forum déclare color-scheme: dark sur sa racine, et cette propriété
-   se transmet à la balise iframe. Si le document embarqué déclare autre
-   chose (ou rien), Chrome peint un canvas opaque derrière le contenu.
-   On épingle donc « light » des DEUX côtés : sur la racine ici, et en
-   style inline sur la balise iframe dans le post. Tant que les deux
-   correspondent, le canvas reste transparent, quel que soit le thème. */
-html, body { margin: 0; padding: 0; background: transparent; color-scheme: light; }
-* { box-sizing: border-box; }
-.lecteur {
-  width: 100%; max-width: 585px; height: 100vh; max-height: 860px; margin: 0 auto;
-  display: flex; flex-direction: column;
-  font-family: "IBM Plex Sans", sans-serif; color: var(--ink);
-}
-.mono { font-family: "IBM Plex Mono", monospace; }
+/* En-tête dossier */
+.ld-top { flex: none; display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }
+.ld-folder { display: flex; flex-direction: column; }
+.ld-tab { align-self: flex-start; padding: 6px 16px 5px; border: 1px solid rgba(36,41,43,.3); border-bottom: 0; border-radius: 7px 7px 0 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.ld-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 12px 0 10px; border-top: 1px solid rgba(36,41,43,.3); border-bottom: 1.5px solid rgba(36,41,43,.75); }
+.ld-title { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ld-h1 { font-size: 21px; font-weight: 600; }
+.ld-sub { font-size: 12.5px; color: #4a5153; white-space: nowrap; }
+.ld-time { font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 400; line-height: 1; letter-spacing: .03em; white-space: nowrap; font-variant-numeric: tabular-nums; color: #24292b; padding-bottom: 2px; }
+.ld-tot { font-size: 11px; color: #5f6668; }
 
-/* ---------- En-tête ---------- */
-.tete { flex: none; display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
-.titre { display: flex; align-items: baseline; gap: 10px; }
-.titre b { flex: none; font-size: 12px; font-weight: 500; white-space: nowrap; }
-.titre span { font-size: 10px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Bande */
+.ld-band { position: relative; display: flex; flex-direction: column; }
+.ld-marks { position: relative; height: 30px; }
+.ld-tick { position: absolute; bottom: 0; width: 1.5px; height: 7px; }
+.ld-bracket { position: absolute; bottom: 0; height: 3px; border-radius: 2px; transition: left .35s ease, width .35s ease, background .35s; }
+.ld-chlabel { position: absolute; bottom: 10px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: left .35s ease, color .35s; }
+.ld .ld-wave { position: relative; width: 100%; height: 66px; display: flex; align-items: center; gap: 2px; }
+.ld-wave::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(36,41,43,.14); }
+.ld-bar { position: relative; flex: 1; border-radius: 1.5px; transition: background .25s; }
+.ld-ruler { position: relative; height: 22px; border-top: 1px solid rgba(36,41,43,.22); }
+.ld-rt { position: absolute; top: 0; width: 1px; background: rgba(36,41,43,.35); }
+.ld-rl { position: absolute; top: 9px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #5f6668; }
+.ld-ph { position: absolute; top: 26px; bottom: 14px; width: 2px; margin-left: -1px; background: #24292b; transition: left .2s linear; pointer-events: none; }
+.ld-ph::before { content: ''; position: absolute; top: -4px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: #24292b; }
 
-/* forme d'onde */
-.onde { position: relative; height: 44px; display: flex; align-items: center; gap: 2px; cursor: pointer; }
-.onde i { flex: 1; border-radius: 2px; background: var(--wave-off); transition: background .3s; }
-.curseur { position: absolute; top: -4px; bottom: -4px; width: 1.5px; margin-left: -.75px; background: var(--ink); transition: left .35s ease; }
+/* Touches mécaniques + légende */
+.ld-ctrl { display: flex; align-items: center; gap: 8px; }
+.ld .ld-key { height: 34px; padding: 0 12px; border: 1.5px solid #24292b; border-bottom-width: 3.5px; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-align: center; transition: transform .1s, color .3s, border-color .3s; }
+.ld .ld-play { min-width: 118px; letter-spacing: .08em; }
+.ld .ld-play.is-on { border-bottom-width: 1.5px; transform: translateY(2px); }
+.ld-legend { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 11.5px; color: #3f4648; white-space: nowrap; }
+.ld-legend span { display: flex; align-items: center; gap: 6px; }
+.ld-dot { width: 8px; height: 8px; border-radius: 50%; }
 
-/* ligne lecture */
-.lecture { display: flex; align-items: center; gap: 12px; }
-.pause { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--btn-bg); display: flex; align-items: center; justify-content: center; gap: 2.5px; }
-.pause i { width: 2.5px; height: 9px; border-radius: 1px; background: var(--btn-fg); }
-.temps { font-size: 11px; white-space: nowrap; }
-.temps span { color: var(--ink-3); }
-.legende { margin-left: auto; display: flex; gap: 12px; font-size: 9.5px; color: var(--ink-2); white-space: nowrap; }
-.legende span { display: flex; gap: 5px; align-items: center; }
-.legende i { width: 6px; height: 6px; border-radius: 50%; }
+/* Corps : sommaire latéral + texte */
+.ld-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 14px; border-top: 1px solid rgba(36,41,43,.22); }
+.ld-nav { display: flex; flex-direction: column; gap: 2px; padding-top: 14px; }
+.ld-navh { margin-bottom: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #5f6668; }
+.ld .ld-ch { position: relative; display: flex; flex-direction: column; gap: 1px; padding: 6px 0 6px 13px; }
+.ld-chbar { position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; overflow: hidden; transition: width .2s; }
+.ld-chfill { position: absolute; left: 0; right: 0; top: 0; transition: height .2s linear; }
+.ld-chn { font-size: 12.5px; color: #4a5153; transition: color .2s; }
+.ld-cht { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #5f6668; }
+.ld .ld-ch:hover .ld-chn { color: #24292b; }
+.ld-ch.is-cur .ld-chn { color: #24292b; font-weight: 600; }
+.ld-ch.is-cur .ld-chbar { width: 4px; }
 
-/* chapitres */
-.chapitres { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.chapitres span { display: flex; gap: 5px; align-items: center; font-size: 10.5px; color: var(--ink-3); cursor: pointer; white-space: nowrap; }
-.chapitres span:hover, .chapitres span.on { color: var(--ink); }
-.chapitres span.on { font-weight: 600; }
-.chapitres i { width: 5px; height: 5px; border-radius: 50%; }
-
-/* ---------- Transcription ---------- */
-.texte { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 4px 20px 0; scrollbar-width: thin; scrollbar-color: var(--wave-off) transparent; }
-.seg { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 6px; border-radius: 5px; cursor: pointer; transition: opacity .3s; }
-.seg:hover { background: var(--hover); }
-.seg .h { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; padding-top: 2px; }
-.seg .t { font-size: 9.5px; color: var(--ink-3); }
-.seg.on .t { color: var(--active); }
-.seg .ch { font-size: 9.5px; white-space: nowrap; color: var(--c); }
-.seg .p { font-size: 12.5px; line-height: 1.6; text-wrap: pretty; }
-.seg .qui { font-size: 10px; font-weight: 500; margin-right: 7px; }
-.seg .bruit { font-style: italic; color: var(--noise); }
+.ld-pane { min-height: 0; overflow-y: auto; padding: 6px 8px 340px 0; scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 56px), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 56px), transparent 100%); }
+.ld-chh { display: flex; align-items: center; gap: 10px; margin: 28px 0 8px 54px; }
+.ld-chh-sq { flex: none; width: 10px; height: 10px; border-radius: 2px; }
+.ld-chh-n { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.ld-chh-r { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #5f6668; white-space: nowrap; }
+.ld-chh-l { flex: 1; height: 1.5px; }
+.ld .ld-seg { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; width: 100%; padding: 10px 0; }
+.ld-st { display: block; text-align: right; padding-top: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #5f6668; transition: color .3s; }
+.ld-sx { display: block; padding-left: 14px; border-left: 3px solid transparent; font-size: 14.5px; line-height: 1.75; color: #3f4648; text-wrap: pretty; transition: border-color .3s, color .3s; }
+.ld-seg.is-on .ld-st { font-weight: 500; }
+.ld-seg.is-on .ld-sx { color: #1d2123; }
+.ld-n { font-style: italic; color: #5f6668; }
+.ld-sp { display: inline-block; margin-right: 8px; padding: 0 8px; border: 1px solid; border-radius: 9px; font-size: 10px; font-weight: 600; letter-spacing: .06em; line-height: 17px; text-transform: uppercase; vertical-align: 1px; }
+.ld-w { transition: color .15s; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.ld-end { margin: 30px 0 0 54px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: #5f6668; }
 </style>
 </head>
 <body>
-<div class="lecteur">
-  <div class="tete">
-    <div class="titre"><b>Wo_07-143.wav</b><span>Cabinet Albers — Baden bei Wien · Transcription de dictée.</span></div>
-    <div class="onde" id="onde"><span class="curseur" id="curseur"></span></div>
-    <div class="lecture">
-      <span class="pause"><i></i><i></i></span>
-      <span class="temps mono"><em id="temps" style="font-style:normal">00:00</em> <span>/ 03:21</span></span>
-      <span class="legende">
-        <span><i style="background:var(--sp-a)"></i>Dr Albers</span>
-        <span><i style="background:var(--sp-b)"></i>Ilse</span>
-        <span style="font-style:italic">bruits de la pièce</span>
+
+<div class="ld" id="lecteur-woller">
+  <div class="ld-top">
+    <div class="ld-folder">
+      <span class="ld-tab">Woller · N.</span>
+      <div class="ld-head">
+        <div class="ld-title">
+          <span class="ld-h1">Enregistrement de dictée</span>
+          <span class="ld-sub">Cabinet Albers — Baden bei Wien · woller_07-143.wav</span>
+        </div>
+        <span class="ld-time"><span data-ld="cur">02:17</span><span class="ld-tot"> / 03:21</span></span>
+      </div>
+    </div>
+    <div class="ld-band">
+      <div class="ld-marks" aria-hidden="true" data-ld="marks"></div>
+      <button type="button" class="ld-wave" aria-label="Se placer dans la bande" data-ld="wave"></button>
+      <div class="ld-ruler" aria-hidden="true" data-ld="ruler"></div>
+      <span class="ld-ph" aria-hidden="true" data-ld="ph"></span>
+    </div>
+    <div class="ld-ctrl">
+      <button type="button" class="ld-key" aria-label="Segment précédent" data-ld="prev">◀◀</button>
+      <button type="button" class="ld-key ld-play" data-ld="play">▶ LECTURE</button>
+      <button type="button" class="ld-key" aria-label="Segment suivant" data-ld="next">▶▶</button>
+      <span class="ld-legend">
+        <span><i class="ld-dot" style="background:#3f6f73"></i>Dr Albers</span>
+        <span><i class="ld-dot" style="background:#86591a"></i>Ilse</span>
+        <span style="font-style:italic;color:#5f6668">bruits</span>
       </span>
     </div>
-    <div class="chapitres" id="chapitres"></div>
   </div>
-  <div class="texte" id="texte"></div>
+  <div class="ld-body">
+    <nav class="ld-nav" aria-label="Chapitres" data-ld="nav"><span class="ld-navh">Sommaire</span></nav>
+    <div class="ld-pane" data-ld="pane"></div>
+  </div>
 </div>
 
 <script>
-/* Lecteur de dictée synchronisé : bande ↔ texte dans les deux sens.
-   Pas de vrai fichier audio : la « lecture » est simulée par `act`,
-   la seconde de début du segment actif. */
+(function () {
+  // ——— Contenu de la bande ———
+  // Pour brancher un vrai fichier audio : remplacer la lecture simulée (setInterval) par un <audio>,
+  // t = audio.currentTime sur 'timeupdate', et audio.currentTime = t dans goTo().
+  var TOTAL = 201;
+  var CHAPTERS = [
+    { n: 'Ouverture', a: 0, b: 15, c: '#646c6e' }, { n: 'Identité', a: 15, b: 28, c: '#3f6f73' }, { n: 'Nature', a: 28, b: 34, c: '#3f6b58' }, { n: 'Origines', a: 34, b: 52, c: '#735a3c' },
+    { n: 'Interruption', a: 52, b: 64, c: '#6f6a5e' }, { n: 'Parcours', a: 64, b: 94, c: '#4d5f86' }, { n: 'Profession', a: 94, b: 108, c: '#5a6a30' }, { n: 'Aparté', a: 108, b: 119, c: '#6a5a8a' },
+    { n: 'Ressources', a: 119, b: 137, c: '#8a5230' }, { n: 'Surnaturel', a: 137, b: 174, c: '#9b3b4f' }, { n: 'Famille', a: 174, b: 187, c: '#8a5e1e' }, { n: 'Suivi', a: 187, b: 201, c: '#2f5f7a' }
+  ];
+  var HIDDEN = ['Ouverture', 'Interruption'];
+  var SPEAKERS = { A: { n: 'Dr Albers', c: '#3f6f73' }, B: { n: 'Ilse', c: '#86591a' } };
+  // k : 'A' / 'B' = locuteur, 'n' = bruit de la pièce. p : morceaux [texte, 'n' si bruit].
+  var SEGMENTS = [
+    { a: 0, k: 'n', x: "Le bruit d'un ruban adhésif qu'on arrache, puis un choc contre le bureau. Quelques feuilles sont tournées." },
+    { a: 6, k: 'A', x: "Reprise des dossiers actifs après le transfert du cabinet à Baden. Huitième dossier. Ancien numéro : zéro-sept, cent quarante-trois." },
+    { a: 15, k: 'A', ch: 'Identité', x: "Woller, avec deux L. Newton. Deuxième prénom, Hoki… Je l'épelle : H, O, K, apostrophe, E majuscule, E. Sexe masculin. Il se fait surnommer Newt." },
+    { a: 28, k: 'A', ch: 'Nature', x: "Homme. Humain éthéré. Les circonstances ne sont pas au dossier." },
+    { a: 34, k: 'A', ch: 'Origines', x: "Né le premier septembre mille neuf cent soixante-douze à Salamanca, sur la réserve seneca d'Allegany. Cinquante-quatre ans. Il est américain, de mère seneca. Son père est américain aussi, d'ascendance allemande ; le nom vient de là." },
+    { a: 52, k: 'n', x: "Trois coups à la porte. Un roulement de chariot dans le couloir." },
+    { a: 55, k: 'B', x: "Frau Doktor, les classeurs gris ?" },
+    { a: 58, k: 'A', x: "Contre le mur. Merci, Ilse." },
+    { a: 61, k: 'n', x: "La porte se referme. Les roues s'éloignent." },
+    { a: 64, k: 'A', ch: 'Parcours', x: "Alors… Je l'ai reçu pour la première fois en 2007, pour l'évaluation psychologique obligatoire à sa sortie de l'armée américaine. Engagé en 1989, parti après dix-huit ans de service. Avant les vingt ans requis, donc sans pension." },
+    { a: 87, k: 'A', x: "L'obligation s'arrêtait à cette évaluation. Il est revenu ensuite de lui-même." },
+    { a: 94, k: 'A', ch: 'Profession', x: "Depuis 2016, il vit à Vienne et travaille à son compte comme homme à tout faire. C'est le terme auquel il tient. Il refuse « artisan »." },
+    { a: 108, k: 'n', x: "Une tasse est reposée sur le bureau." },
+    { a: 111, k: 'A', ch: 'Aparté', x: "Je continue de trouver que c'est du gâchis. Enfin… ce n'est pas à moi d'en juger." },
+    { a: 119, k: 'A', ch: 'Ressources', x: "Côté finances, il s'en sort. Il n'a pas l'air de manquer de quoi que ce soit, sans rouler sur l'or non plus. Une partie de ses chantiers ne passe pas par les impôts. Il ne s'en cache pas spécialement, et je ne suis pas son contrôleur fiscal." },
+    { a: 137, k: 'A', ch: 'Surnaturel', x: "Il est également chasseur dans le monde surnaturel. Je n'ai toujours aucune précision sur ce qu'il chasse : lorsqu'il en parle, il s'en tient aux questions pratiques. S'il s'agit de vampires, je doute que beaucoup de sorciers lui en tiennent rigueur. Moi la première, probablement." },
+    { a: 162, k: 'A', x: "Il a toujours travaillé seul. Enfin, c'était le cas. Depuis quelque temps, quand il parle de chasse, il dit « on ». Avant, il disait « je »." },
+    { a: 174, k: 'A', ch: 'Famille', x: "Il est célibataire. Sa fille, Delya, a vingt-neuf ans maintenant." },
+    { a: 182, k: 'n', x: "Un petit rire." },
+    { a: 184, k: 'A', x: "Ça ne me rajeunit pas." },
+    { a: 187, k: 'A', ch: 'Suivi', p: [["Prochain rendez-vous à fixer en janvier. "], ["[Le stylo tapote la chemise.]", 'n'], [" Revenir sur le sommeil. Il élude chaque fois, ce qui veut dire qu'il n'y a pas d'amélioration."]] },
+    { a: 200, k: 'n', x: "Clic." }
+  ];
+  var START = 137;   // position affichée à l'ouverture (début du chapitre Surnaturel)
+  var OFF = 56;      // le segment en cours se cale à cette distance du haut du texte
 
-// ---------- Données ----------
-const TOTAL = 201;
+  // ——— Outils ———
+  var root = document.getElementById('lecteur-woller');
+  var $ = function (k) { return root.querySelector('[data-ld="' + k + '"]'); };
+  var el = function (tag, cls, css, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };
+  var mm = function (s) { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  var pct = function (s) { return (s / TOTAL * 100).toFixed(2) + '%'; };
+  var al = function (hex, a) { return hex + Math.round(a * 255).toString(16).padStart(2, '0'); };
+  var segIdx = function (t) { var i = 0; SEGMENTS.forEach(function (x, j) { if (x.a <= t) i = j; }); return i; };
+  var segEnd = function (i) { return i < SEGMENTS.length - 1 ? SEGMENTS[i + 1].a : TOTAL; };
+  var chapAt = function (t) { for (var i = 0; i < CHAPTERS.length; i++) if (t >= CHAPTERS[i].a && t < CHAPTERS[i].b) return CHAPTERS[i]; return CHAPTERS[CHAPTERS.length - 1]; };
+  var chapByName = function (n) { for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i].n === n) return CHAPTERS[i]; return null; };
+  var NAV = CHAPTERS.filter(function (c) { return HIDDEN.indexOf(c.n) < 0; });
 
-// Chapitres : n = nom, a/b = début et fin en secondes, c = couleur.
-const CHAPTERS = [
-  { n: 'Ouverture',    a: 0,   b: 15,  c: '#b9c1bf' },
-  { n: 'Identité',     a: 15,  b: 28,  c: '#3f6f73' },
-  { n: 'Nature',       a: 28,  b: 34,  c: '#5f8f7a' },
-  { n: 'Origines',     a: 34,  b: 52,  c: '#8a6f4e' },
-  { n: 'Interruption', a: 52,  b: 64,  c: '#d4cfc4' },
-  { n: 'Parcours',     a: 64,  b: 94,  c: '#4d5f86' },
-  { n: 'Profession',   a: 94,  b: 108, c: '#7a8c4a' },
-  { n: 'Aparté',       a: 108, b: 119, c: '#8a7aa8' },
-  { n: 'Ressources',   a: 119, b: 137, c: '#a0663c' },
-  { n: 'Surnaturel',   a: 137, b: 174, c: '#9b3b4f' },
-  { n: 'Famille',      a: 174, b: 187, c: '#c08a3e' },
-  { n: 'Suivi',        a: 187, b: 201, c: '#3f6f73' }
-];
-const HIDDEN = new Set(['Ouverture', 'Interruption']); // absents de la légende
+  // ——— Construction ———
+  var marks = $('marks'), wave = $('wave'), ruler = $('ruler'), ph = $('ph'), nav = $('nav'), pane = $('pane');
+  CHAPTERS.forEach(function (c) { marks.appendChild(el('span', 'ld-tick', 'left:' + pct(c.a) + ';background:' + c.c)); });
+  var bracket = marks.appendChild(el('span', 'ld-bracket'));
+  var chLabel = marks.appendChild(el('span', 'ld-chlabel'));
 
-// Locuteurs. k : 'A' / 'B' = locuteur, 'n' = bruit de la pièce (italique).
-const SPEAKERS = { A: { n: 'Dr Albers', c: 'var(--sp-a)' }, B: { n: 'Ilse', c: 'var(--sp-b)' } };
-
-// Segments. a/b : bornes en secondes, ch : chapitre, x : contenu.
-// x est soit une chaîne, soit un tableau de morceaux [texte, 'n']
-// ('n' = passage en italique, pour un bruit inséré dans une réplique).
-const SEGMENTS = [
-  { a: 0,   b: 5,   k: 'n', x: "Le bruit d'un ruban adhésif qu'on arrache, puis un choc contre le bureau. Quelques feuilles sont tournées." },
-  { a: 6,   b: 14,  k: 'A', x: "Reprise des dossiers actifs après le transfert du cabinet à Baden. Huitième dossier. Ancien numéro : zéro-sept, cent quarante-trois." },
-  { a: 15,  b: 27,  k: 'A', ch: 'Identité', x: "Woller, avec deux L. Newton. Deuxième prénom, Hoki… Je l'épelle : H, O, K, apostrophe, E majuscule, E. Il se fait surnommer Newt." },
-  { a: 28,  b: 33,  k: 'A', ch: 'Nature', x: "Homme. Humain éthéré. Les circonstances ne sont pas au dossier." },
-  { a: 34,  b: 51,  k: 'A', ch: 'Origines', x: "Né le premier septembre mille neuf cent soixante-douze à Salamanca, sur la réserve seneca d'Allegany. Cinquante-quatre ans. Il est américain, de mère seneca. Son père est américain aussi, d'ascendance allemande ; le nom vient de là." },
-  { a: 52,  b: 54,  k: 'n', x: "Trois coups à la porte. Un roulement de chariot dans le couloir." },
-  { a: 55,  b: 57,  k: 'B', x: "Frau Doktor, les classeurs gris ?" },
-  { a: 58,  b: 60,  k: 'A', x: "Contre le mur. Merci, Ilse." },
-  { a: 61,  b: 63,  k: 'n', x: "La porte se referme. Les roues s'éloignent." },
-  { a: 64,  b: 86,  k: 'A', ch: 'Parcours', x: "Alors… Je l'ai reçu pour la première fois en 2007, pour l'évaluation psychologique obligatoire à sa sortie de l'armée américaine. Engagé en 1989, parti après dix-huit ans de service. Avant les vingt ans requis, donc sans pension." },
-  { a: 87,  b: 93,  k: 'A', x: "L'obligation s'arrêtait à cette évaluation. Il est revenu ensuite de lui-même." },
-  { a: 94,  b: 107, k: 'A', ch: 'Profession', x: "Depuis 2016, il vit à Vienne et travaille à son compte comme homme à tout faire. C'est le terme auquel il tient. Il refuse « artisan »." },
-  { a: 108, b: 110, k: 'n', x: "Une tasse est reposée sur le bureau." },
-  { a: 111, b: 118, k: 'A', ch: 'Aparté', x: "Je continue de trouver que c'est du gâchis. Enfin… ce n'est pas à moi d'en juger." },
-  { a: 119, b: 136, k: 'A', ch: 'Ressources', x: "Côté finances, il s'en sort. Il n'a pas l'air de manquer de quoi que ce soit, sans rouler sur l'or non plus. Une partie de ses chantiers ne passe pas par les impôts. Il ne s'en cache pas spécialement, et je ne suis pas son contrôleur fiscal." },
-  { a: 137, b: 161, k: 'A', ch: 'Surnaturel', x: "Il est également chasseur dans le monde surnaturel. Je n'ai toujours aucune précision sur ce qu'il chasse : lorsqu'il en parle, il s'en tient aux questions pratiques. S'il s'agit de vampires, je doute que beaucoup de sorciers lui en tiennent rigueur. Moi la première, probablement." },
-  { a: 162, b: 173, k: 'A', x: "Il a toujours travaillé seul. Enfin, c'était le cas. Depuis quelque temps, quand il parle de chasse, il dit « on ». Avant, il disait « je »." },
-  { a: 174, b: 181, k: 'A', ch: 'Famille', x: "Il est célibataire. Sa fille, Delya, a vingt-neuf ans maintenant." },
-  { a: 182, b: 183, k: 'n', x: "Un petit rire." },
-  { a: 184, b: 186, k: 'A', x: "Ça ne me rajeunit pas." },
-  { a: 187, b: 199, k: 'A', ch: 'Suivi', x: ["Prochain rendez-vous à fixer en janvier. ", ["[Le stylo tapote la chemise.]", 'n'], " Revenir sur le sommeil. Il élude chaque fois, ce qui veut dire qu'il n'y a pas d'amélioration."] },
-  { a: 200, b: 201, k: 'n', x: "Clic." }
-];
-
-// Forme d'onde décorative, déterministe (110 barres).
-const WAVE = Array.from({ length: 110 }, (_, i) => {
-  const s = 7;
-  const v = Math.abs(Math.sin(i * 1.7 + s) * Math.cos(i * .31 + s * 2)) * .8 + Math.abs(Math.sin(i * 5.3)) * .2;
-  return { t: i / 110 * TOTAL, h: Math.round((i % 23 < 2 ? .08 : .15 + v * .85) * 100) + '%' };
-});
-
-// ---------- Aides ----------
-const $ = id => document.getElementById(id);
-const mm = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-const chapAt = t => CHAPTERS.find(c => t >= c.a && t < c.b) || CHAPTERS[0];
-const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-
-const onde = $('onde'), curseur = $('curseur'), temps = $('temps'), chapEl = $('chapitres'), pane = $('texte');
-
-// ---------- Construction ----------
-// Bande : les barres vont avant le curseur.
-for (const b of WAVE) {
-  const el = document.createElement('i');
-  el.style.height = b.h;
-  onde.insertBefore(el, curseur);
-}
-const bars = [...onde.querySelectorAll('i')];
-
-// Chapitres visibles.
-const visibleChapters = CHAPTERS.filter(c => !HIDDEN.has(c.n));
-chapEl.innerHTML = visibleChapters
-  .map(c => `<span data-ch="${c.n}"><i style="background:${c.c}"></i>${c.n}</span>`).join('');
-const chapEls = visibleChapters.map(c => ({ c, el: chapEl.querySelector(`[data-ch="${c.n}"]`) }));
-
-// Transcription : une seule injection HTML.
-let prevSpeaker = null;
-pane.innerHTML = SEGMENTS.map((s, i) => {
-  const isNoise = s.k === 'n';
-  const chap = s.ch ? CHAPTERS.find(q => q.n === s.ch) : null;
-  // Nom du locuteur affiché seulement à sa première réplique après celle de l'autre.
-  const showSpeaker = !isNoise && prevSpeaker !== s.k && i > 1;
-  if (!isNoise) prevSpeaker = s.k;
-  const qui = showSpeaker
-    ? `<span class="qui" style="color:${SPEAKERS[s.k].c}">${SPEAKERS[s.k].n}</span>` : '';
-  const texte = (Array.isArray(s.x) ? s.x : [s.x]).map(p =>
-    Array.isArray(p)
-      ? `<span class="bruit">${esc(p[0])}</span>`
-      : `<span${isNoise ? ' class="bruit"' : ''}>${esc(p)}</span>`
-  ).join('');
-  const meta = `<span class="t mono">${mm(s.a)}</span>`
-    + (chap ? `<span class="ch" style="--c:${chap.c}">${chap.n}</span>` : '');
-  return `<div class="seg" data-t="${s.a}"><div class="h">${meta}</div><div class="p">${qui}${texte}</div></div>`;
-}).join('');
-const segEls = SEGMENTS.map(s => ({ s, el: pane.querySelector(`[data-t="${s.a}"]`) }));
-
-// ---------- Affichage ----------
-let act = 137;   // segment affiché au chargement
-
-function render() {
-  const cur = chapAt(act);
-  for (const { s, el } of segEls) {
-    el.classList.toggle('on', s.a === act);
-    el.style.opacity = s.a === act ? '1' : s.a < act ? '.55' : '.8';
+  var bars = [];
+  for (var i = 0; i < 110; i++) {
+    var s = 7, v = Math.abs(Math.sin(i * 1.7 + s) * Math.cos(i * .31 + s * 2)) * .8 + Math.abs(Math.sin(i * 5.3)) * .2;
+    var bt = i / 110 * TOTAL, h = Math.round((i % 23 < 2 ? .08 : .15 + v * .85) * 100) + '%';
+    var b = wave.appendChild(el('span', 'ld-bar', 'height:' + h));
+    bars.push({ el: b, t: bt, c: chapAt(bt).c });
   }
-  for (const { c, el } of chapEls) el.classList.toggle('on', c === cur);
-  bars.forEach((el, i) => { el.style.background = WAVE[i].t < act ? chapAt(WAVE[i].t).c : ''; });
-  temps.textContent = mm(act);
-  curseur.style.left = (act / TOTAL * 100).toFixed(2) + '%';
-}
+  for (var r = 0; r <= 20; r++) ruler.appendChild(el('span', 'ld-rt', 'left:' + pct(r * 10) + ';height:' + (r % 3 === 0 ? 7 : 4) + 'px'));
+  [0, 30, 60, 90, 120, 150, 180].forEach(function (s) { ruler.appendChild(el('span', 'ld-rl', 'left:' + pct(s) + (s ? ';transform:translateX(-50%)' : ''), mm(s))); });
 
-// ---------- Navigation (bande ↔ texte) ----------
-// Pendant un défilement déclenché par un clic, on ignore le défilement
-// manuel pour ne pas écraser le segment choisi.
-let lockTimer = null, scrollTarget = null, locked = false;
+  var navItems = NAV.map(function (c) {
+    var btn = el('button', 'ld-ch'); btn.type = 'button';
+    var bar = btn.appendChild(el('span', 'ld-chbar', 'background:' + al(c.c, .35)));
+    var fill = bar.appendChild(el('span', 'ld-chfill', 'background:' + c.c + ';height:0'));
+    btn.appendChild(el('span', 'ld-chn', null, c.n));
+    btn.appendChild(el('span', 'ld-cht', null, mm(c.a)));
+    btn.addEventListener('click', function () { goTo(c.a); });
+    nav.appendChild(btn);
+    return { c: c, btn: btn, fill: fill };
+  });
 
-function lock() {
-  locked = true;
-  clearTimeout(lockTimer);
-  lockTimer = setTimeout(() => { locked = false; scrollTarget = null; }, 2500);
-}
-function unlock() { locked = false; scrollTarget = null; clearTimeout(lockTimer); }
+  var prevK = null;
+  var segEls = SEGMENTS.map(function (sg, i) {
+    var wrap = el('div'); wrap.dataset.t = sg.a;
+    if (sg.ch) {
+      var c = chapByName(sg.ch), hd = wrap.appendChild(el('div', 'ld-chh'));
+      hd.appendChild(el('span', 'ld-chh-sq', 'background:' + c.c));
+      hd.appendChild(el('span', 'ld-chh-n', 'color:' + c.c, sg.ch));
+      hd.appendChild(el('span', 'ld-chh-r', null, mm(c.a) + ' – ' + mm(c.b)));
+      hd.appendChild(el('span', 'ld-chh-l', 'background:' + al(c.c, .35)));
+    }
+    var btn = wrap.appendChild(el('button', 'ld-seg')); btn.type = 'button';
+    var st = btn.appendChild(el('span', 'ld-st', null, mm(sg.a)));
+    var sx = btn.appendChild(el('span', 'ld-sx'));
+    var isN = sg.k === 'n', sp = SPEAKERS[sg.k];
+    if (!isN && prevK !== sg.k && i > 1) sx.appendChild(el('span', 'ld-sp', 'color:' + sp.c + ';border-color:' + sp.c, sp.n));
+    if (!isN) prevK = sg.k;
+    var body = sx.appendChild(el('span'));
+    btn.addEventListener('click', function () { goTo(sg.a); });
+    pane.appendChild(wrap);
+    return { sg: sg, wrap: wrap, st: st, sx: sx, body: body, isN: isN, c: chapAt(sg.a).c, words: null };
+  });
+  pane.appendChild(el('p', 'ld-end', null, 'Fin de bande · 03:21'));
 
-function goTo(a) {
-  lock();
-  act = a;
+  function plain(s) {
+    s.body.textContent = ''; s.words = null;
+    (s.sg.p || [[s.sg.x]]).forEach(function (part) { s.body.appendChild(el('span', (part[1] === 'n' || s.isN) ? 'ld-n' : '', null, part[0])); });
+  }
+  // Karaoké : le segment en cours est découpé en mots.
+  function karaoke(s) {
+    s.body.textContent = ''; s.words = [];
+    (s.sg.p || [[s.sg.x]]).forEach(function (part) {
+      var n = part[1] === 'n' || s.isN;
+      part[0].split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (!w.trim()) { s.body.appendChild(document.createTextNode(w)); return; }
+        var e = s.body.appendChild(el('span', 'ld-w', n ? 'font-style:italic' : '', w));
+        s.words.push({ el: e, n: n });
+      });
+    });
+  }
+  segEls.forEach(plain);
+
+  // ——— État et rendu ———
+  var t = START, playing = false, iv = null, lastAi = -1, lastCur = null;
+  var playBtn = $('play'), curEl = $('cur');
+
+  function render() {
+    var ai = segIdx(t), cur = chapAt(t);
+    curEl.textContent = mm(t);
+    ph.style.left = pct(t);
+    bars.forEach(function (b) { b.el.style.background = b.t <= t ? b.c : al(b.c, .3); });
+    if (cur !== lastCur) {
+      var right = cur.a / TOTAL > .72;
+      bracket.style.left = pct(cur.a); bracket.style.width = pct(cur.b - cur.a); bracket.style.background = cur.c;
+      chLabel.textContent = cur.n; chLabel.style.color = cur.c;
+      chLabel.style.left = right ? pct(cur.b) : pct(cur.a); chLabel.style.transform = right ? 'translateX(-100%)' : 'none';
+      lastCur = cur;
+    }
+    navItems.forEach(function (it) {
+      var f = Math.max(0, Math.min(1, (t - it.c.a) / (it.c.b - it.c.a)));
+      it.fill.style.height = (f * 100).toFixed(1) + '%';
+      it.btn.classList.toggle('is-cur', it.c === cur);
+    });
+    playBtn.textContent = playing ? '❚❚ PAUSE' : '▶ LECTURE';
+    playBtn.classList.toggle('is-on', playing);
+    playBtn.style.color = playing ? cur.c : '#24292b';
+    playBtn.style.borderColor = playing ? cur.c : '#24292b';
+
+    if (ai !== lastAi) {
+      if (lastAi >= 0) { var o = segEls[lastAi]; o.wrap.querySelector('.ld-seg').classList.remove('is-on'); o.st.style.color = ''; o.sx.style.borderLeftColor = 'transparent'; plain(o); }
+      var a = segEls[ai]; a.wrap.querySelector('.ld-seg').classList.add('is-on'); a.st.style.color = a.c; a.sx.style.borderLeftColor = a.c; karaoke(a);
+      lastAi = ai;
+    }
+    var s = segEls[ai];
+    if (s.words) {
+      var p = Math.max(0, Math.min(.999, (t - s.sg.a) / (segEnd(ai) - s.sg.a))), k = Math.floor(p * s.words.length);
+      s.words.forEach(function (w, j) {
+        var now = j === k;
+        w.el.style.color = now ? s.c : j < k ? (w.n ? '#4a5153' : '#1d2123') : '#5f6668';
+        w.el.style.textDecoration = now ? 'underline' : 'none';
+        w.el.style.textDecorationColor = s.c;
+      });
+    }
+  }
+
+  // ——— Défilement synchronisé ———
+  var lockT = null, target = null, locked = false;
+  function lock() { locked = true; clearTimeout(lockT); lockT = setTimeout(function () { locked = false; target = null; }, 2500); }
+  function scrollToSeg(i, smooth) {
+    var e = segEls[i].wrap, max = pane.scrollHeight - pane.clientHeight;
+    var top = Math.max(0, Math.min(max, e.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - OFF));
+    if (Math.abs(pane.scrollTop - top) < 2) return;
+    lock(); target = top;
+    if (smooth) requestAnimationFrame(function () { pane.scrollTo({ top: top, behavior: 'smooth' }); }); else pane.scrollTop = top;
+  }
+  function goTo(nt) { t = nt; render(); scrollToSeg(segIdx(t), true); }
+  pane.addEventListener('scroll', function () {
+    if (target != null) { if (Math.abs(pane.scrollTop - target) < 4) { target = null; locked = false; clearTimeout(lockT); } return; }
+    if (locked || pane.scrollTop >= pane.scrollHeight - pane.clientHeight - 2) return;
+    var line = pane.scrollTop + OFF + 18, base = pane.getBoundingClientRect().top - pane.scrollTop, a = null;
+    var wraps = pane.querySelectorAll('[data-t]');
+    for (var j = 0; j < wraps.length; j++) { if (wraps[j].getBoundingClientRect().top - base <= line) a = +wraps[j].dataset.t; else break; }
+    if (a !== null && a !== SEGMENTS[segIdx(t)].a) { if (playing) pause(); t = a; render(); }
+  });
+
+  // ——— Lecture ———
+  function play() {
+    clearInterval(iv);
+    if (t >= TOTAL - 0.2) goTo(0);
+    playing = true; render();
+    iv = setInterval(function () {
+      var before = segIdx(t);
+      t = Math.min(TOTAL, Math.round((t + 0.2) * 10) / 10);
+      render();
+      var now = segIdx(t); if (now !== before) scrollToSeg(now, true);
+      if (t >= TOTAL) pause();
+    }, 200);
+  }
+  function pause() { clearInterval(iv); iv = null; playing = false; render(); }
+  playBtn.addEventListener('click', function () { playing ? pause() : play(); });
+  $('prev').addEventListener('click', function () { var i = segIdx(t); var j = (t - SEGMENTS[i].a > 1.5 || i === 0) ? i : i - 1; goTo(SEGMENTS[j].a); });
+  $('next').addEventListener('click', function () { var i = segIdx(t); if (i < SEGMENTS.length - 1) goTo(SEGMENTS[i + 1].a); });
+  wave.addEventListener('click', function (e) {
+    if (e.detail === 0) return;
+    var rc = wave.getBoundingClientRect();
+    goTo(Math.round(Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)) * TOTAL * 10) / 10);
+  });
+
   render();
-  const el = pane.querySelector(`[data-t="${a}"]`);
-  if (!el) return;
-  const max = pane.scrollHeight - pane.clientHeight;
-  const top = Math.max(0, Math.min(max, el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 6));
-  scrollTarget = top;
-  if (Math.abs(pane.scrollTop - top) < 2) { unlock(); return; }
-  requestAnimationFrame(() => pane.scrollTo({ top, behavior: 'smooth' }));
-}
-
-// Suivi du texte : le segment atteint par le défilement devient actif.
-pane.addEventListener('scroll', () => {
-  if (scrollTarget != null) {
-    if (Math.abs(pane.scrollTop - scrollTarget) < 4) unlock();
-    return;
-  }
-  if (locked || pane.scrollTop >= pane.scrollHeight - pane.clientHeight - 2) return;
-  const line = pane.scrollTop + 24;
-  const base = pane.getBoundingClientRect().top - pane.scrollTop;
-  let a = null;
-  for (const el of pane.querySelectorAll('[data-t]')) {
-    if (el.getBoundingClientRect().top - base <= line) a = +el.dataset.t;
-    else break;
-  }
-  if (a !== null && a !== act) { act = a; render(); }
-});
-
-// Clic sur la bande : aller au segment à cette position.
-onde.addEventListener('click', e => {
-  const r = onde.getBoundingClientRect();
-  const t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * TOTAL;
-  let s = SEGMENTS[0];
-  for (const x of SEGMENTS) if (x.a <= t) s = x;
-  goTo(s.a);
-});
-
-// Clics sur un chapitre ou un segment (délégation d'événements).
-chapEl.addEventListener('click', e => {
-  const sp = e.target.closest('[data-ch]');
-  if (sp) goTo(CHAPTERS.find(c => c.n === sp.dataset.ch).a);
-});
-pane.addEventListener('click', e => {
-  const seg = e.target.closest('.seg');
-  if (seg) goTo(+seg.dataset.t);
-});
-
-// ---------- Au chargement : se placer sur le segment de départ ----------
-render();
-setTimeout(() => {
-  const el = pane.querySelector(`[data-t="${act}"]`);
-  if (!el) return;
-  pane.scrollTop = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 6;
-  lock();
-  setTimeout(unlock, 50);
-}, 300);
+  setTimeout(function () { scrollToSeg(segIdx(t), false); }, 300);
+})();
 </script>
 </body>
 </html>
