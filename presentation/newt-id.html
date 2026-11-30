@@ -52,7 +52,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
 .ld-dot { width: 8px; height: 8px; border-radius: 50%; }
 
 /* Corps : sommaire latéral + texte */
-.ld-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 14px; border-top: 1px solid rgba(36,41,43,.22); }
+.ld-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 3px; border-top: 1px solid rgba(36,41,43,.22); }
 .ld-nav { display: flex; flex-direction: column; gap: 2px; padding-top: 14px; }
 .ld-navh { margin-bottom: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #5f6668; }
 .ld .ld-ch { position: relative; display: flex; flex-direction: column; gap: 1px; padding: 6px 0 6px 13px; }
@@ -64,7 +64,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
 .ld-ch.is-cur .ld-chn { color: #24292b; font-weight: 600; }
 .ld-ch.is-cur .ld-chbar { width: 4px; }
 
-.ld-pane { min-height: 0; overflow-y: auto; padding: 6px 8px 340px 0; scrollbar-width: thin;
+.ld-pane { min-height: 0; overflow-y: auto; padding: 6px 8px 50px 0; scrollbar-width: thin;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 56px), transparent 100%);
           mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 56px), transparent 100%); }
 .ld-chh { display: flex; align-items: center; gap: 10px; margin: 28px 0 8px 54px; }
@@ -74,7 +74,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
 .ld-chh-l { flex: 1; height: 1.5px; }
 .ld .ld-seg { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; width: 100%; padding: 10px 0; }
 .ld-st { display: block; text-align: right; padding-top: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #5f6668; transition: color .3s; }
-.ld-sx { display: block; padding-left: 14px; border-left: 3px solid transparent; font-size: 14.5px; line-height: 1.75; color: #3f4648; text-wrap: pretty; transition: border-color .3s, color .3s; }
+.ld-sx { display: block; padding-left: 14px; border-left: 3px solid transparent; font-size: 13px; line-height: 1.75; color: #3f4648; text-wrap: pretty; transition: border-color .3s, color .3s; }
 .ld-seg.is-on .ld-st { font-weight: 500; }
 .ld-seg.is-on .ld-sx { color: #1d2123; }
 .ld-n { font-style: italic; color: #5f6668; }
@@ -88,11 +88,11 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
 <div class="ld" id="lecteur-woller">
   <div class="ld-top">
     <div class="ld-folder">
-      <span class="ld-tab">Woller · N.</span>
+      <span class="ld-tab">Patient · W-N</span>
       <div class="ld-head">
         <div class="ld-title">
           <span class="ld-h1">Enregistrement de dictée</span>
-          <span class="ld-sub">Cabinet Albers — Baden bei Wien · woller_07-143.wav</span>
+          <span class="ld-sub">Cabinet Albers — Baden bei Wien · Wol_07-143.wav</span>
         </div>
         <span class="ld-time"><span data-ld="cur">02:17</span><span class="ld-tot"> / 03:21</span></span>
       </div>
@@ -152,7 +152,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
     { a: 119, k: 'A', ch: 'Ressources', x: "Côté finances, il s'en sort. Il n'a pas l'air de manquer de quoi que ce soit, sans rouler sur l'or non plus. Une partie de ses chantiers ne passe pas par les impôts. Il ne s'en cache pas spécialement, et je ne suis pas son contrôleur fiscal." },
     { a: 137, k: 'A', ch: 'Surnaturel', x: "Il est également chasseur dans le monde surnaturel. Je n'ai toujours aucune précision sur ce qu'il chasse : lorsqu'il en parle, il s'en tient aux questions pratiques. S'il s'agit de vampires, je doute que beaucoup de sorciers lui en tiennent rigueur. Moi la première, probablement." },
     { a: 162, k: 'A', x: "Il a toujours travaillé seul. Enfin, c'était le cas. Depuis quelque temps, quand il parle de chasse, il dit « on ». Avant, il disait « je »." },
-    { a: 174, k: 'A', ch: 'Famille', x: "Il est célibataire. Sa fille, Delya, a vingt-neuf ans maintenant." },
+    { a: 174, k: 'A', ch: 'Famille', x: "Il est célibataire. Sa fille, Gwen, a vingt-neuf ans maintenant." },
     { a: 182, k: 'n', x: "Un petit rire." },
     { a: 184, k: 'A', x: "Ça ne me rajeunit pas." },
     { a: 187, k: 'A', ch: 'Suivi', p: [["Prochain rendez-vous à fixer en janvier. "], ["[Le stylo tapote la chemise.]", 'n'], [" Revenir sur le sommeil. Il élude chaque fois, ce qui veut dire qu'il n'y a pas d'amélioration."]] },
