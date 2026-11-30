@@ -11,7 +11,9 @@
    LECTEUR DE DICTÉE — Woller
    ========================================================= */
 
-html, body { margin: 0; background: transparent; color-scheme: light; }
+/* Page-widget de taille fixe : overflow:hidden évite les
+   barres de défilement fantômes en cas de débordement d'un demi-pixel. */
+html, body { margin: 0; background: transparent; color-scheme: light; overflow: hidden; }
 
 /* Palette : toutes les couleurs du lecteur sont ici. */
 .ld {
@@ -28,7 +30,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
 }
 
 /* ---------- Base ---------- */
-.ld { width: 585px; height: 860px; display: flex; flex-direction: column; font-family: 'IBM Plex Sans', sans-serif; color: var(--ink); box-sizing: border-box; }
+.ld { width: 585px; max-width: 100%; height: 860px; display: flex; flex-direction: column; font-family: 'IBM Plex Sans', sans-serif; color: var(--ink); box-sizing: border-box; }
 .ld *, .ld *::before, .ld *::after { box-sizing: border-box; }
 .ld button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
 .ld button:focus-visible { outline: 2px solid #3f6f73; outline-offset: 2px; }
@@ -348,7 +350,9 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
       bracket.style.left = pct(cur.a); bracket.style.width = pct(cur.b - cur.a);
       bracket.style.background = cur.c;
       chLabel.textContent = cur.n; chLabel.style.color = cur.c;
-      chLabel.style.left = right ? pct(cur.b) : pct(cur.a);
+      // 2px de retrait quand l'étiquette est ancrée à droite, pour ne jamais
+      // déborder d'un fraction de pixel au bord de la bande.
+      chLabel.style.left = right ? `calc(${pct(cur.b)} - 2px)` : pct(cur.a);
       chLabel.style.transform = right ? 'translateX(-100%)' : 'none';
       lastCur = cur;
     }
@@ -415,14 +419,20 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
       if (Math.abs(pane.scrollTop - target) < 4) { target = null; locked = false; clearTimeout(lockT); }
       return;
     }
-    if (locked || pane.scrollTop >= pane.scrollHeight - pane.clientHeight - 2) return;
-    const line = pane.scrollTop + OFF + 18;
-    const base = pane.getBoundingClientRect().top - pane.scrollTop;
+    if (locked) return;
     let a = null;
-    const wraps = pane.querySelectorAll('[data-t]');
-    for (let j = 0; j < wraps.length; j++) {
-      if (wraps[j].getBoundingClientRect().top - base <= line) a = +wraps[j].dataset.t;
-      else break;
+    if (pane.scrollTop >= pane.scrollHeight - pane.clientHeight - 2) {
+      // Tout en bas du texte : la bande arrive elle aussi en fin de bande.
+      a = SEGMENTS[SEGMENTS.length - 1].a;
+    } else {
+      // Sinon : le dernier segment dont l'heure a franchi la ligne de lecture.
+      const line = pane.scrollTop + OFF + 18;
+      const base = pane.getBoundingClientRect().top - pane.scrollTop;
+      const wraps = pane.querySelectorAll('[data-t]');
+      for (let j = 0; j < wraps.length; j++) {
+        if (wraps[j].getBoundingClientRect().top - base <= line) a = +wraps[j].dataset.t;
+        else break;
+      }
     }
     if (a !== null && a !== SEGMENTS[segIdx(t)].a) { if (playing) pause(); t = a; render(); }
   });
