@@ -35,7 +35,12 @@
 }
 
 /* ---------- Page : transparente, taille fixe 585 × 860 ---------- */
-html, body { margin: 0; padding: 0; background: transparent; }
+/* color-scheme : indispensable contre le rectangle blanc de Chrome.
+   Le forum déclare color-scheme: dark/light sur sa racine ; si le document
+   de l'iframe ne déclare pas le même, Chrome peint un canvas opaque derrière.
+   En déclarant light dark des deux côtés (page + balise iframe), les deux
+   résolvent le même scheme selon l'OS : plus jamais de fond opaque. */
+html, body { margin: 0; padding: 0; background: transparent; color-scheme: light dark; }
 * { box-sizing: border-box; }
 .lecteur {
   width: 100%; max-width: 585px; height: 100vh; max-height: 860px; margin: 0 auto;
