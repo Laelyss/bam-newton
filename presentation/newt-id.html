@@ -7,79 +7,100 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+/* =========================================================
+   LECTEUR DE DICTÉE — Woller
+   ========================================================= */
 
-/* Lecteur de dictée —  */
 html, body { margin: 0; background: transparent; color-scheme: light; }
-.ld { width: 585px; height: 860px; display: flex; flex-direction: column; font-family: 'IBM Plex Sans', sans-serif; color: #24292b; box-sizing: border-box; }
+
+/* Palette : toutes les couleurs du lecteur sont ici. */
+.ld {
+  --ink:   #24292b;             /* texte principal, traits forts */
+  --said:  #1d2123;             /* mot déjà dit (karaoké) */
+  --mid:   #3f4648;             /* corps des répliques, légende */
+  --soft:  #4a5153;             /* sous-titre, noms de chapitres au repos */
+  --muted: #5f6668;             /* indications : temps, règle, fin de bande */
+  --edge:  rgba(36,41,43,.3);   /* filets d'encadrement */
+  --strong:rgba(36,41,43,.75);  /* filet fort sous l'en-tête */
+  --tick:  rgba(36,41,43,.35);  /* graduations de la règle */
+  --line:  rgba(36,41,43,.22);  /* filets fins */
+  --hair:  rgba(36,41,43,.14);  /* filet le plus léger (axe de la bande) */
+}
+
+/* ---------- Base ---------- */
+.ld { width: 585px; height: 860px; display: flex; flex-direction: column; font-family: 'IBM Plex Sans', sans-serif; color: var(--ink); box-sizing: border-box; }
 .ld *, .ld *::before, .ld *::after { box-sizing: border-box; }
 .ld button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
 .ld button:focus-visible { outline: 2px solid #3f6f73; outline-offset: 2px; }
 
-/* En-tête dossier */
+/* ---------- En-tête dossier ---------- */
 .ld-top { flex: none; display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }
 .ld-folder { display: flex; flex-direction: column; }
-.ld-tab { align-self: flex-start; padding: 6px 16px 5px; border: 1px solid rgba(36,41,43,.3); border-bottom: 0; border-radius: 7px 7px 0 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
-.ld-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 12px 0 10px; border-top: 1px solid rgba(36,41,43,.3); border-bottom: 1.5px solid rgba(36,41,43,.75); }
+.ld-tab { align-self: flex-start; padding: 6px 16px 5px; border: 1px solid var(--edge); border-bottom: 0; border-radius: 7px 7px 0 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.ld-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 12px 0 10px; border-top: 1px solid var(--edge); border-bottom: 1.5px solid var(--strong); }
 .ld-title { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .ld-h1 { font-size: 21px; font-weight: 600; }
-.ld-sub { font-size: 12.5px; color: #4a5153; white-space: nowrap; }
-.ld-time { font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 400; line-height: 1; letter-spacing: .03em; white-space: nowrap; font-variant-numeric: tabular-nums; color: #24292b; padding-bottom: 2px; }
-.ld-tot { font-size: 11px; color: #5f6668; }
+.ld-sub { font-size: 12.5px; color: var(--soft); white-space: nowrap; }
+.ld-time { font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 400; line-height: 1; letter-spacing: .03em; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); padding-bottom: 2px; }
+.ld-tot { font-size: 11px; color: var(--muted); }
 
-/* Bande */
+/* ---------- Bande : repères, onde, règle, curseur ---------- */
 .ld-band { position: relative; display: flex; flex-direction: column; }
 .ld-marks { position: relative; height: 30px; }
 .ld-tick { position: absolute; bottom: 0; width: 1.5px; height: 7px; }
 .ld-bracket { position: absolute; bottom: 0; height: 3px; border-radius: 2px; transition: left .35s ease, width .35s ease, background .35s; }
 .ld-chlabel { position: absolute; bottom: 10px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: left .35s ease, color .35s; }
 .ld .ld-wave { position: relative; width: 100%; height: 66px; display: flex; align-items: center; gap: 2px; }
-.ld-wave::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(36,41,43,.14); }
+.ld-wave::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--hair); }
 .ld-bar { position: relative; flex: 1; border-radius: 1.5px; transition: background .25s; }
-.ld-ruler { position: relative; height: 22px; border-top: 1px solid rgba(36,41,43,.22); }
-.ld-rt { position: absolute; top: 0; width: 1px; background: rgba(36,41,43,.35); }
-.ld-rl { position: absolute; top: 9px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #5f6668; }
-.ld-ph { position: absolute; top: 26px; bottom: 14px; width: 2px; margin-left: -1px; background: #24292b; transition: left .2s linear; pointer-events: none; }
-.ld-ph::before { content: ''; position: absolute; top: -4px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: #24292b; }
+.ld-ruler { position: relative; height: 22px; border-top: 1px solid var(--line); }
+.ld-rt { position: absolute; top: 0; width: 1px; background: var(--tick); }
+.ld-rl { position: absolute; top: 9px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); }
+.ld-ph { position: absolute; top: 26px; bottom: 14px; width: 2px; margin-left: -1px; background: var(--ink); transition: left .2s linear; pointer-events: none; }
+.ld-ph::before { content: ''; position: absolute; top: -4px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
 
-/* Touches mécaniques + légende */
+/* ---------- Touches mécaniques + légende ---------- */
 .ld-ctrl { display: flex; align-items: center; gap: 8px; }
-.ld .ld-key { height: 34px; padding: 0 12px; border: 1.5px solid #24292b; border-bottom-width: 3.5px; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-align: center; transition: transform .1s, color .3s, border-color .3s; }
+.ld .ld-key { height: 34px; padding: 0 12px; border: 1.5px solid var(--ink); border-bottom-width: 3.5px; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-align: center; transition: transform .1s, color .3s, border-color .3s; }
 .ld .ld-play { min-width: 118px; letter-spacing: .08em; }
 .ld .ld-play.is-on { border-bottom-width: 1.5px; transform: translateY(2px); }
-.ld-legend { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 11.5px; color: #3f4648; white-space: nowrap; }
+.ld-legend { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 11.5px; color: var(--mid); white-space: nowrap; }
 .ld-legend span { display: flex; align-items: center; gap: 6px; }
 .ld-dot { width: 8px; height: 8px; border-radius: 50%; }
 
-/* Corps : sommaire latéral + texte */
-.ld-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 3px; border-top: 1px solid rgba(36,41,43,.22); }
+/* ---------- Corps : sommaire latéral + texte ---------- */
+.ld-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 3px; border-top: 1px solid var(--line); }
 .ld-nav { display: flex; flex-direction: column; gap: 2px; padding-top: 14px; }
-.ld-navh { margin-bottom: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #5f6668; }
+.ld-navh { margin-bottom: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .ld .ld-ch { position: relative; display: flex; flex-direction: column; gap: 1px; padding: 6px 0 6px 13px; }
 .ld-chbar { position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; overflow: hidden; transition: width .2s; }
 .ld-chfill { position: absolute; left: 0; right: 0; top: 0; transition: height .2s linear; }
-.ld-chn { font-size: 12.5px; color: #4a5153; transition: color .2s; }
-.ld-cht { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #5f6668; }
-.ld .ld-ch:hover .ld-chn { color: #24292b; }
-.ld-ch.is-cur .ld-chn { color: #24292b; font-weight: 600; }
+.ld-chn { font-size: 12.5px; color: var(--soft); transition: color .2s; }
+.ld-cht { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); }
+.ld .ld-ch:hover .ld-chn { color: var(--ink); }
+.ld-ch.is-cur .ld-chn { color: var(--ink); font-weight: 600; }
 .ld-ch.is-cur .ld-chbar { width: 4px; }
 
+/* Panneau de transcription : fondu en haut et en bas (mask) */
 .ld-pane { min-height: 0; overflow-y: auto; padding: 6px 8px 50px 0; scrollbar-width: thin;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 56px), transparent 100%);
           mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 56px), transparent 100%); }
+
+/* ---------- Transcription : chapitres et répliques ---------- */
 .ld-chh { display: flex; align-items: center; gap: 10px; margin: 28px 0 8px 54px; }
 .ld-chh-sq { flex: none; width: 10px; height: 10px; border-radius: 2px; }
 .ld-chh-n { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-.ld-chh-r { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #5f6668; white-space: nowrap; }
+.ld-chh-r { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
 .ld-chh-l { flex: 1; height: 1.5px; }
 .ld .ld-seg { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; width: 100%; padding: 10px 0; }
-.ld-st { display: block; text-align: right; padding-top: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #5f6668; transition: color .3s; }
-.ld-sx { display: block; padding-left: 14px; border-left: 3px solid transparent; font-size: 13px; line-height: 1.75; color: #3f4648; text-wrap: pretty; transition: border-color .3s, color .3s; }
+.ld-st { display: block; text-align: right; padding-top: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); transition: color .3s; }
+.ld-sx { display: block; padding-left: 14px; border-left: 3px solid transparent; font-size: 13px; line-height: 1.75; color: var(--mid); text-wrap: pretty; transition: border-color .3s, color .3s; }
 .ld-seg.is-on .ld-st { font-weight: 500; }
-.ld-seg.is-on .ld-sx { color: #1d2123; }
-.ld-n { font-style: italic; color: #5f6668; }
+.ld-seg.is-on .ld-sx { color: var(--said); }
+.ld-n { font-style: italic; color: var(--muted); }
 .ld-sp { display: inline-block; margin-right: 8px; padding: 0 8px; border: 1px solid; border-radius: 9px; font-size: 10px; font-weight: 600; letter-spacing: .06em; line-height: 17px; text-transform: uppercase; vertical-align: 1px; }
 .ld-w { transition: color .15s; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-.ld-end { margin: 30px 0 0 54px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: #5f6668; }
+.ld-end { margin: 30px 0 0 54px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -109,7 +130,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
       <span class="ld-legend">
         <span><i class="ld-dot" style="background:#3f6f73"></i>Dr Albers</span>
         <span><i class="ld-dot" style="background:#86591a"></i>Ilse</span>
-        <span style="font-style:italic;color:#5f6668">bruits</span>
+        <span style="font-style:italic;color:var(--muted)">bruits</span>
       </span>
     </div>
   </div>
@@ -121,31 +142,51 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
 
 <script>
 (function () {
-  // ——— Contenu de la bande ———
-  // Pour brancher un vrai fichier audio : remplacer la lecture simulée (setInterval) par un <audio>,
-  // t = audio.currentTime sur 'timeupdate', et audio.currentTime = t dans goTo().
-  var TOTAL = 201;
-  var CHAPTERS = [
-    { n: 'Ouverture', a: 0, b: 15, c: '#646c6e' }, { n: 'Identité', a: 15, b: 28, c: '#3f6f73' }, { n: 'Nature', a: 28, b: 34, c: '#3f6b58' }, { n: 'Origines', a: 34, b: 52, c: '#735a3c' },
-    { n: 'Interruption', a: 52, b: 64, c: '#6f6a5e' }, { n: 'Parcours', a: 64, b: 94, c: '#4d5f86' }, { n: 'Profession', a: 94, b: 108, c: '#5a6a30' }, { n: 'Aparté', a: 108, b: 119, c: '#6a5a8a' },
-    { n: 'Ressources', a: 119, b: 137, c: '#8a5230' }, { n: 'Surnaturel', a: 137, b: 174, c: '#9b3b4f' }, { n: 'Famille', a: 174, b: 187, c: '#8a5e1e' }, { n: 'Suivi', a: 187, b: 201, c: '#2f5f7a' }
+
+  /* ================================================================
+     1. CONTENU — la seule section à modifier pour changer la dictée
+     ================================================================ */
+
+  // Durée totale simulée (en secondes). Pour brancher un vrai audio :
+  // remplacer l'interval de play() par un <audio>, mettre
+  // t = audio.currentTime dans render(), et audio.currentTime = t dans goTo().
+  const TOTAL = 201;
+
+  // Chapitres : n = nom, a/b = début et fin en secondes, c = couleur repère.
+  const CHAPTERS = [
+    { n: 'Ouverture',    a: 0,   b: 15,  c: '#646c6e' },
+    { n: 'Identité',     a: 15,  b: 28,  c: '#3f6f73' },
+    { n: 'Nature',       a: 28,  b: 34,  c: '#3f6b58' },
+    { n: 'Origines',     a: 34,  b: 52,  c: '#735a3c' },
+    { n: 'Interruption', a: 52,  b: 64,  c: '#6f6a5e' },
+    { n: 'Parcours',     a: 64,  b: 94,  c: '#4d5f86' },
+    { n: 'Profession',   a: 94,  b: 108, c: '#5a6a30' },
+    { n: 'Aparté',       a: 108, b: 119, c: '#6a5a8a' },
+    { n: 'Ressources',   a: 119, b: 137, c: '#8a5230' },
+    { n: 'Surnaturel',   a: 137, b: 174, c: '#9b3b4f' },
+    { n: 'Famille',      a: 174, b: 187, c: '#8a5e1e' },
+    { n: 'Suivi',        a: 187, b: 201, c: '#2f5f7a' }
   ];
-  var HIDDEN = ['Ouverture', 'Interruption'];
-  var SPEAKERS = { A: { n: 'Dr Albers', c: '#3f6f73' }, B: { n: 'Ilse', c: '#86591a' } };
-  // k : 'A' / 'B' = locuteur, 'n' = bruit de la pièce. p : morceaux [texte, 'n' si bruit].
-  var SEGMENTS = [
-    { a: 0, k: 'n', x: "Le bruit d'un ruban adhésif qu'on arrache, puis un choc contre le bureau. Quelques feuilles sont tournées." },
-    { a: 6, k: 'A', x: "Reprise des dossiers actifs après le transfert du cabinet à Baden. Huitième dossier. Ancien numéro : zéro-sept, cent quarante-trois." },
-    { a: 15, k: 'A', ch: 'Identité', x: "Woller, avec deux L. Newton. Deuxième prénom, Hoki… Je l'épelle : H, O, K, apostrophe, E majuscule, E. Sexe masculin. Il se fait surnommer Newt." },
-    { a: 28, k: 'A', ch: 'Nature', x: "Homme. Humain éthéré. Les circonstances ne sont pas au dossier." },
-    { a: 34, k: 'A', ch: 'Origines', x: "Né le premier septembre mille neuf cent soixante-douze à Salamanca, sur la réserve seneca d'Allegany. Cinquante-quatre ans. Il est américain, de mère seneca. Son père est américain aussi, d'ascendance allemande ; le nom vient de là." },
-    { a: 52, k: 'n', x: "Trois coups à la porte. Un roulement de chariot dans le couloir." },
-    { a: 55, k: 'B', x: "Frau Doktor, les classeurs gris ?" },
-    { a: 58, k: 'A', x: "Contre le mur. Merci, Ilse." },
-    { a: 61, k: 'n', x: "La porte se referme. Les roues s'éloignent." },
-    { a: 64, k: 'A', ch: 'Parcours', x: "Alors… Je l'ai reçu pour la première fois en 2007, pour l'évaluation psychologique obligatoire à sa sortie de l'armée américaine. Engagé en 1989, parti après dix-huit ans de service. Avant les vingt ans requis, donc sans pension." },
-    { a: 87, k: 'A', x: "L'obligation s'arrêtait à cette évaluation. Il est revenu ensuite de lui-même." },
-    { a: 94, k: 'A', ch: 'Profession', x: "Depuis 2016, il vit à Vienne et travaille à son compte comme homme à tout faire. C'est le terme auquel il tient. Il refuse « artisan »." },
+  const HIDDEN = ['Ouverture', 'Interruption'];   // absents du sommaire
+
+  // Locuteurs. k : 'A' / 'B' = locuteur, 'n' = bruit de la pièce (italique).
+  const SPEAKERS = { A: { n: 'Dr Albers', c: '#3f6f73' }, B: { n: 'Ilse', c: '#86591a' } };
+
+  // Segments : a = début en secondes, ch = chapitre optionnel, x = texte.
+  // Un segment peut avoir p : morceaux [texte, 'n' si bruit] à la place de x.
+  const SEGMENTS = [
+    { a: 0,   k: 'n', x: "Le bruit d'un ruban adhésif qu'on arrache, puis un choc contre le bureau. Quelques feuilles sont tournées." },
+    { a: 6,   k: 'A', x: "Reprise des dossiers actifs après le transfert du cabinet à Baden. Huitième dossier. Ancien numéro : zéro-sept, cent quarante-trois." },
+    { a: 15,  k: 'A', ch: 'Identité', x: "Woller, avec deux L. Newton. Deuxième prénom, Hoki… Je l'épelle : H, O, K, apostrophe, E majuscule, E. Sexe masculin. Il se fait surnommer Newt." },
+    { a: 28,  k: 'A', ch: 'Nature', x: "Homme. Humain éthéré. Les circonstances ne sont pas au dossier." },
+    { a: 34,  k: 'A', ch: 'Origines', x: "Né le premier septembre mille neuf cent soixante-douze à Salamanca, sur la réserve seneca d'Allegany. Cinquante-quatre ans. Il est américain, de mère seneca. Son père est américain aussi, d'ascendance allemande ; le nom vient de là." },
+    { a: 52,  k: 'n', x: "Trois coups à la porte. Un roulement de chariot dans le couloir." },
+    { a: 55,  k: 'B', x: "Frau Doktor, les classeurs gris ?" },
+    { a: 58,  k: 'A', x: "Contre le mur. Merci, Ilse." },
+    { a: 61,  k: 'n', x: "La porte se referme. Les roues s'éloignent." },
+    { a: 64,  k: 'A', ch: 'Parcours', x: "Alors… Je l'ai reçu pour la première fois en 2007, pour l'évaluation psychologique obligatoire à sa sortie de l'armée américaine. Engagé en 1989, parti après dix-huit ans de service. Avant les vingt ans requis, donc sans pension." },
+    { a: 87,  k: 'A', x: "L'obligation s'arrêtait à cette évaluation. Il est revenu ensuite de lui-même." },
+    { a: 94,  k: 'A', ch: 'Profession', x: "Depuis 2016, il vit à Vienne et travaille à son compte comme homme à tout faire. C'est le terme auquel il tient. Il refuse « artisan »." },
     { a: 108, k: 'n', x: "Une tasse est reposée sur le bureau." },
     { a: 111, k: 'A', ch: 'Aparté', x: "Je continue de trouver que c'est du gâchis. Enfin… ce n'est pas à moi d'en juger." },
     { a: 119, k: 'A', ch: 'Ressources', x: "Côté finances, il s'en sort. Il n'a pas l'air de manquer de quoi que ce soit, sans rouler sur l'or non plus. Une partie de ses chantiers ne passe pas par les impôts. Il ne s'en cache pas spécialement, et je ne suis pas son contrôleur fiscal." },
@@ -157,179 +198,278 @@ html, body { margin: 0; background: transparent; color-scheme: light; }
     { a: 187, k: 'A', ch: 'Suivi', p: [["Prochain rendez-vous à fixer en janvier. "], ["[Le stylo tapote la chemise.]", 'n'], [" Revenir sur le sommeil. Il élude chaque fois, ce qui veut dire qu'il n'y a pas d'amélioration."]] },
     { a: 200, k: 'n', x: "Clic." }
   ];
-  var START = 137;   // position affichée à l'ouverture (début du chapitre Surnaturel)
-  var OFF = 56;      // le segment en cours se cale à cette distance du haut du texte
 
-  // ——— Outils ———
-  var root = document.getElementById('lecteur-woller');
-  var $ = function (k) { return root.querySelector('[data-ld="' + k + '"]'); };
-  var el = function (tag, cls, css, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };
-  var mm = function (s) { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  var pct = function (s) { return (s / TOTAL * 100).toFixed(2) + '%'; };
-  var al = function (hex, a) { return hex + Math.round(a * 255).toString(16).padStart(2, '0'); };
-  var segIdx = function (t) { var i = 0; SEGMENTS.forEach(function (x, j) { if (x.a <= t) i = j; }); return i; };
-  var segEnd = function (i) { return i < SEGMENTS.length - 1 ? SEGMENTS[i + 1].a : TOTAL; };
-  var chapAt = function (t) { for (var i = 0; i < CHAPTERS.length; i++) if (t >= CHAPTERS[i].a && t < CHAPTERS[i].b) return CHAPTERS[i]; return CHAPTERS[CHAPTERS.length - 1]; };
-  var chapByName = function (n) { for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i].n === n) return CHAPTERS[i]; return null; };
-  var NAV = CHAPTERS.filter(function (c) { return HIDDEN.indexOf(c.n) < 0; });
+  const START = 137;  // position affichée à l'ouverture (début du chapitre Surnaturel)
+  const OFF = 56;     // le segment en cours se cale à cette distance du haut du texte
 
-  // ——— Construction ———
-  var marks = $('marks'), wave = $('wave'), ruler = $('ruler'), ph = $('ph'), nav = $('nav'), pane = $('pane');
-  CHAPTERS.forEach(function (c) { marks.appendChild(el('span', 'ld-tick', 'left:' + pct(c.a) + ';background:' + c.c)); });
-  var bracket = marks.appendChild(el('span', 'ld-bracket'));
-  var chLabel = marks.appendChild(el('span', 'ld-chlabel'));
+  // Couleurs utilisées en JS (miroir des variables CSS de .ld).
+  const INK = '#24292b', SAID = '#1d2123', SOFT = '#4a5153', MUTED = '#5f6668';
 
-  var bars = [];
-  for (var i = 0; i < 110; i++) {
-    var s = 7, v = Math.abs(Math.sin(i * 1.7 + s) * Math.cos(i * .31 + s * 2)) * .8 + Math.abs(Math.sin(i * 5.3)) * .2;
-    var bt = i / 110 * TOTAL, h = Math.round((i % 23 < 2 ? .08 : .15 + v * .85) * 100) + '%';
-    var b = wave.appendChild(el('span', 'ld-bar', 'height:' + h));
-    bars.push({ el: b, t: bt, c: chapAt(bt).c });
+  /* ================================================================
+     2. OUTILS
+     ================================================================ */
+  const root = document.getElementById('lecteur-woller');
+  const $ = k => root.querySelector(`[data-ld="${k}"]`);
+  const el = (tag, cls, css, txt) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (css) e.style.cssText = css;
+    if (txt != null) e.textContent = txt;
+    return e;
+  };
+  const mm = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  const pct = s => (s / TOTAL * 100).toFixed(2) + '%';
+  const al = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');   // hex + transparence
+  const segIdx = t => { let i = 0; SEGMENTS.forEach((x, j) => { if (x.a <= t) i = j; }); return i; };
+  const segEnd = i => i < SEGMENTS.length - 1 ? SEGMENTS[i + 1].a : TOTAL;          // un segment finit où le suivant commence
+  const chapAt = t => CHAPTERS.find(c => t >= c.a && t < c.b) || CHAPTERS[CHAPTERS.length - 1];
+  const chapByName = n => CHAPTERS.find(c => c.n === n) || null;
+  const NAV = CHAPTERS.filter(c => !HIDDEN.includes(c.n));
+
+  /* ================================================================
+     3. CONSTRUCTION DE LA BANDE
+     ================================================================ */
+  const marks = $('marks'), wave = $('wave'), ruler = $('ruler'), ph = $('ph'), nav = $('nav'), pane = $('pane');
+
+  // Repères de chapitres + accolade et étiquette du chapitre en cours.
+  CHAPTERS.forEach(c => marks.appendChild(el('span', 'ld-tick', `left:${pct(c.a)};background:${c.c}`)));
+  const bracket = marks.appendChild(el('span', 'ld-bracket'));
+  const chLabel = marks.appendChild(el('span', 'ld-chlabel'));
+
+  // Forme d'onde décorative mais déterministe (110 barres).
+  const bars = [];
+  for (let i = 0; i < 110; i++) {
+    const s = 7;
+    const v = Math.abs(Math.sin(i * 1.7 + s) * Math.cos(i * .31 + s * 2)) * .8 + Math.abs(Math.sin(i * 5.3)) * .2;
+    const t = i / 110 * TOTAL;
+    const h = Math.round((i % 23 < 2 ? .08 : .15 + v * .85) * 100) + '%';
+    bars.push({ el: wave.appendChild(el('span', 'ld-bar', `height:${h}`)), t, c: chapAt(t).c });
   }
-  for (var r = 0; r <= 20; r++) ruler.appendChild(el('span', 'ld-rt', 'left:' + pct(r * 10) + ';height:' + (r % 3 === 0 ? 7 : 4) + 'px'));
-  [0, 30, 60, 90, 120, 150, 180].forEach(function (s) { ruler.appendChild(el('span', 'ld-rl', 'left:' + pct(s) + (s ? ';transform:translateX(-50%)' : ''), mm(s))); });
 
-  var navItems = NAV.map(function (c) {
-    var btn = el('button', 'ld-ch'); btn.type = 'button';
-    var bar = btn.appendChild(el('span', 'ld-chbar', 'background:' + al(c.c, .35)));
-    var fill = bar.appendChild(el('span', 'ld-chfill', 'background:' + c.c + ';height:0'));
+  // Règle des minutes : graduation haute une fois sur trois, étiquettes tous les 30 s.
+  for (let r = 0; r <= 20; r++) ruler.appendChild(el('span', 'ld-rt', `left:${pct(r * 10)};height:${r % 3 === 0 ? 7 : 4}px`));
+  [0, 30, 60, 90, 120, 150, 180].forEach(s =>
+    ruler.appendChild(el('span', 'ld-rl', `left:${pct(s)}${s ? ';transform:translateX(-50%)' : ''}`, mm(s))));
+
+  /* ================================================================
+     4. CONSTRUCTION DU SOMMAIRE ET DE LA TRANSCRIPTION
+     ================================================================ */
+
+  // Sommaire : un bouton par chapitre visible, avec barre de progression.
+  const navItems = NAV.map(c => {
+    const btn = el('button', 'ld-ch'); btn.type = 'button';
+    const bar = btn.appendChild(el('span', 'ld-chbar', `background:${al(c.c, .35)}`));
+    const fill = bar.appendChild(el('span', 'ld-chfill', `background:${c.c};height:0`));
     btn.appendChild(el('span', 'ld-chn', null, c.n));
     btn.appendChild(el('span', 'ld-cht', null, mm(c.a)));
-    btn.addEventListener('click', function () { goTo(c.a); });
+    btn.addEventListener('click', () => goTo(c.a));
     nav.appendChild(btn);
-    return { c: c, btn: btn, fill: fill };
+    return { c, btn, fill };
   });
 
-  var prevK = null;
-  var segEls = SEGMENTS.map(function (sg, i) {
-    var wrap = el('div'); wrap.dataset.t = sg.a;
+  // Transcription : en-tête de chapitre avant le premier segment concerné,
+  // puis un bouton par segment. Le badge du locuteur n'apparaît qu'à sa
+  // première réplique après celle de l'autre (et pas sur les deux premières).
+  let prevK = null;
+  const segEls = SEGMENTS.map((sg, i) => {
+    const wrap = el('div'); wrap.dataset.t = sg.a;
     if (sg.ch) {
-      var c = chapByName(sg.ch), hd = wrap.appendChild(el('div', 'ld-chh'));
-      hd.appendChild(el('span', 'ld-chh-sq', 'background:' + c.c));
-      hd.appendChild(el('span', 'ld-chh-n', 'color:' + c.c, sg.ch));
-      hd.appendChild(el('span', 'ld-chh-r', null, mm(c.a) + ' – ' + mm(c.b)));
-      hd.appendChild(el('span', 'ld-chh-l', 'background:' + al(c.c, .35)));
+      const c = chapByName(sg.ch), hd = wrap.appendChild(el('div', 'ld-chh'));
+      hd.appendChild(el('span', 'ld-chh-sq', `background:${c.c}`));
+      hd.appendChild(el('span', 'ld-chh-n', `color:${c.c}`, sg.ch));
+      hd.appendChild(el('span', 'ld-chh-r', null, `${mm(c.a)} – ${mm(c.b)}`));
+      hd.appendChild(el('span', 'ld-chh-l', `background:${al(c.c, .35)}`));
     }
-    var btn = wrap.appendChild(el('button', 'ld-seg')); btn.type = 'button';
-    var st = btn.appendChild(el('span', 'ld-st', null, mm(sg.a)));
-    var sx = btn.appendChild(el('span', 'ld-sx'));
-    var isN = sg.k === 'n', sp = SPEAKERS[sg.k];
-    if (!isN && prevK !== sg.k && i > 1) sx.appendChild(el('span', 'ld-sp', 'color:' + sp.c + ';border-color:' + sp.c, sp.n));
+    const btn = wrap.appendChild(el('button', 'ld-seg')); btn.type = 'button';
+    const st = btn.appendChild(el('span', 'ld-st', null, mm(sg.a)));
+    const sx = btn.appendChild(el('span', 'ld-sx'));
+    const isN = sg.k === 'n', sp = SPEAKERS[sg.k];
+    if (!isN && prevK !== sg.k && i > 1) sx.appendChild(el('span', 'ld-sp', `color:${sp.c};border-color:${sp.c}`, sp.n));
     if (!isN) prevK = sg.k;
-    var body = sx.appendChild(el('span'));
-    btn.addEventListener('click', function () { goTo(sg.a); });
+    const body = sx.appendChild(el('span'));
+    btn.addEventListener('click', () => goTo(sg.a));
     pane.appendChild(wrap);
-    return { sg: sg, wrap: wrap, st: st, sx: sx, body: body, isN: isN, c: chapAt(sg.a).c, words: null };
+    return { sg, wrap, btn, st, sx, body, isN, c: chapAt(sg.a).c, words: null };
   });
   pane.appendChild(el('p', 'ld-end', null, 'Fin de bande · 03:21'));
 
+  /* ================================================================
+     5. TEXTE : affichage simple ou karaoké (segment en cours)
+     ================================================================ */
+
+  // Réaffichage statique d'un segment (quand il n'est plus actif).
   function plain(s) {
     s.body.textContent = ''; s.words = null;
-    (s.sg.p || [[s.sg.x]]).forEach(function (part) { s.body.appendChild(el('span', (part[1] === 'n' || s.isN) ? 'ld-n' : '', null, part[0])); });
+    (s.sg.p || [[s.sg.x]]).forEach(part =>
+      s.body.appendChild(el('span', (part[1] === 'n' || s.isN) ? 'ld-n' : '', null, part[0])));
   }
-  // Karaoké : le segment en cours est découpé en mots.
+
+  // Découpe le segment actif en mots surlignables au fil de la lecture.
   function karaoke(s) {
     s.body.textContent = ''; s.words = [];
-    (s.sg.p || [[s.sg.x]]).forEach(function (part) {
-      var n = part[1] === 'n' || s.isN;
-      part[0].split(/(\s+)/).forEach(function (w) {
+    (s.sg.p || [[s.sg.x]]).forEach(part => {
+      const n = part[1] === 'n' || s.isN;
+      part[0].split(/(\s+)/).forEach(w => {
         if (!w) return;
         if (!w.trim()) { s.body.appendChild(document.createTextNode(w)); return; }
-        var e = s.body.appendChild(el('span', 'ld-w', n ? 'font-style:italic' : '', w));
-        s.words.push({ el: e, n: n });
+        const e = s.body.appendChild(el('span', 'ld-w', n ? 'font-style:italic' : '', w));
+        s.words.push({ el: e, n });
       });
     });
   }
   segEls.forEach(plain);
 
-  // ——— État et rendu ———
-  var t = START, playing = false, iv = null, lastAi = -1, lastCur = null;
-  var playBtn = $('play'), curEl = $('cur');
+  /* ================================================================
+     6. ÉTAT ET RENDU
+     ================================================================ */
+  let t = START, playing = false, iv = null, lastAi = -1, lastCur = null;
+  const playBtn = $('play'), curEl = $('cur');
+
+  // Active ou désactive le style « segment en cours ».
+  function setSeg(i, on) {
+    const s = segEls[i];
+    s.btn.classList.toggle('is-on', on);
+    s.st.style.color = on ? s.c : '';
+    s.sx.style.borderLeftColor = on ? s.c : 'transparent';
+  }
 
   function render() {
-    var ai = segIdx(t), cur = chapAt(t);
+    const ai = segIdx(t), cur = chapAt(t);
+
+    // temps + curseur + couleurs de la bande
     curEl.textContent = mm(t);
     ph.style.left = pct(t);
-    bars.forEach(function (b) { b.el.style.background = b.t <= t ? b.c : al(b.c, .3); });
+    bars.forEach(b => { b.el.style.background = b.t <= t ? b.c : al(b.c, .3); });
+
+    // accolade + étiquette du chapitre en cours
+    // (ancrée à droite si le chapitre commence dans le dernier tiers)
     if (cur !== lastCur) {
-      var right = cur.a / TOTAL > .72;
-      bracket.style.left = pct(cur.a); bracket.style.width = pct(cur.b - cur.a); bracket.style.background = cur.c;
+      const right = cur.a / TOTAL > .72;
+      bracket.style.left = pct(cur.a); bracket.style.width = pct(cur.b - cur.a);
+      bracket.style.background = cur.c;
       chLabel.textContent = cur.n; chLabel.style.color = cur.c;
-      chLabel.style.left = right ? pct(cur.b) : pct(cur.a); chLabel.style.transform = right ? 'translateX(-100%)' : 'none';
+      chLabel.style.left = right ? pct(cur.b) : pct(cur.a);
+      chLabel.style.transform = right ? 'translateX(-100%)' : 'none';
       lastCur = cur;
     }
-    navItems.forEach(function (it) {
-      var f = Math.max(0, Math.min(1, (t - it.c.a) / (it.c.b - it.c.a)));
+
+    // sommaire : progression dans chaque chapitre + chapitre en cours
+    navItems.forEach(it => {
+      const f = Math.max(0, Math.min(1, (t - it.c.a) / (it.c.b - it.c.a)));
       it.fill.style.height = (f * 100).toFixed(1) + '%';
       it.btn.classList.toggle('is-cur', it.c === cur);
     });
+
+    // touche LECTURE / PAUSE, teintée de la couleur du chapitre
     playBtn.textContent = playing ? '❚❚ PAUSE' : '▶ LECTURE';
     playBtn.classList.toggle('is-on', playing);
-    playBtn.style.color = playing ? cur.c : '#24292b';
-    playBtn.style.borderColor = playing ? cur.c : '#24292b';
+    playBtn.style.color = playBtn.style.borderColor = playing ? cur.c : INK;
 
+    // segment actif : encadré + karaoké
     if (ai !== lastAi) {
-      if (lastAi >= 0) { var o = segEls[lastAi]; o.wrap.querySelector('.ld-seg').classList.remove('is-on'); o.st.style.color = ''; o.sx.style.borderLeftColor = 'transparent'; plain(o); }
-      var a = segEls[ai]; a.wrap.querySelector('.ld-seg').classList.add('is-on'); a.st.style.color = a.c; a.sx.style.borderLeftColor = a.c; karaoke(a);
+      if (lastAi >= 0) { setSeg(lastAi, false); plain(segEls[lastAi]); }
+      setSeg(ai, true); karaoke(segEls[ai]);
       lastAi = ai;
     }
-    var s = segEls[ai];
+
+    // mots du segment en cours : à venir / en cours (souligné) / dits
+    const s = segEls[ai];
     if (s.words) {
-      var p = Math.max(0, Math.min(.999, (t - s.sg.a) / (segEnd(ai) - s.sg.a))), k = Math.floor(p * s.words.length);
-      s.words.forEach(function (w, j) {
-        var now = j === k;
-        w.el.style.color = now ? s.c : j < k ? (w.n ? '#4a5153' : '#1d2123') : '#5f6668';
-        w.el.style.textDecoration = now ? 'underline' : 'none';
+      const p = Math.max(0, Math.min(.999, (t - s.sg.a) / (segEnd(ai) - s.sg.a)));
+      const k = Math.floor(p * s.words.length);
+      s.words.forEach((w, j) => {
+        w.el.style.color = j === k ? s.c : j < k ? (w.n ? SOFT : SAID) : MUTED;
+        w.el.style.textDecoration = j === k ? 'underline' : 'none';
         w.el.style.textDecorationColor = s.c;
       });
     }
   }
 
-  // ——— Défilement synchronisé ———
-  var lockT = null, target = null, locked = false;
-  function lock() { locked = true; clearTimeout(lockT); lockT = setTimeout(function () { locked = false; target = null; }, 2500); }
+  /* ================================================================
+     7. DÉFILEMENT SYNCHRONISÉ (texte ↔ bande, dans les deux sens)
+     ================================================================ */
+  // Pendant un défilement déclenché par un clic, on ignore le défilement
+  // manuel pour ne pas écraser le segment choisi.
+  let lockT = null, target = null, locked = false;
+  function lock() {
+    locked = true;
+    clearTimeout(lockT);
+    lockT = setTimeout(() => { locked = false; target = null; }, 2500);
+  }
+
   function scrollToSeg(i, smooth) {
-    var e = segEls[i].wrap, max = pane.scrollHeight - pane.clientHeight;
-    var top = Math.max(0, Math.min(max, e.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - OFF));
+    const e = segEls[i].wrap;
+    const max = pane.scrollHeight - pane.clientHeight;
+    const top = Math.max(0, Math.min(max, e.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - OFF));
     if (Math.abs(pane.scrollTop - top) < 2) return;
     lock(); target = top;
-    if (smooth) requestAnimationFrame(function () { pane.scrollTo({ top: top, behavior: 'smooth' }); }); else pane.scrollTop = top;
+    if (smooth) requestAnimationFrame(() => pane.scrollTo({ top, behavior: 'smooth' }));
+    else pane.scrollTop = top;
   }
+
   function goTo(nt) { t = nt; render(); scrollToSeg(segIdx(t), true); }
-  pane.addEventListener('scroll', function () {
-    if (target != null) { if (Math.abs(pane.scrollTop - target) < 4) { target = null; locked = false; clearTimeout(lockT); } return; }
+
+  // Un défilement manuel du texte fait avancer la bande (et met en pause).
+  pane.addEventListener('scroll', () => {
+    if (target != null) {                     // défilement programmé par un clic
+      if (Math.abs(pane.scrollTop - target) < 4) { target = null; locked = false; clearTimeout(lockT); }
+      return;
+    }
     if (locked || pane.scrollTop >= pane.scrollHeight - pane.clientHeight - 2) return;
-    var line = pane.scrollTop + OFF + 18, base = pane.getBoundingClientRect().top - pane.scrollTop, a = null;
-    var wraps = pane.querySelectorAll('[data-t]');
-    for (var j = 0; j < wraps.length; j++) { if (wraps[j].getBoundingClientRect().top - base <= line) a = +wraps[j].dataset.t; else break; }
+    const line = pane.scrollTop + OFF + 18;
+    const base = pane.getBoundingClientRect().top - pane.scrollTop;
+    let a = null;
+    const wraps = pane.querySelectorAll('[data-t]');
+    for (let j = 0; j < wraps.length; j++) {
+      if (wraps[j].getBoundingClientRect().top - base <= line) a = +wraps[j].dataset.t;
+      else break;
+    }
     if (a !== null && a !== SEGMENTS[segIdx(t)].a) { if (playing) pause(); t = a; render(); }
   });
 
-  // ——— Lecture ———
+  /* ================================================================
+     8. LECTURE SIMULÉE ET COMMANDES
+     ================================================================ */
   function play() {
     clearInterval(iv);
-    if (t >= TOTAL - 0.2) goTo(0);
+    if (t >= TOTAL - 0.2) goTo(0);            // rejouer depuis le début
     playing = true; render();
-    iv = setInterval(function () {
-      var before = segIdx(t);
+    iv = setInterval(() => {
+      const before = segIdx(t);
       t = Math.min(TOTAL, Math.round((t + 0.2) * 10) / 10);
       render();
-      var now = segIdx(t); if (now !== before) scrollToSeg(now, true);
+      const now = segIdx(t);
+      if (now !== before) scrollToSeg(now, true);
       if (t >= TOTAL) pause();
     }, 200);
   }
   function pause() { clearInterval(iv); iv = null; playing = false; render(); }
-  playBtn.addEventListener('click', function () { playing ? pause() : play(); });
-  $('prev').addEventListener('click', function () { var i = segIdx(t); var j = (t - SEGMENTS[i].a > 1.5 || i === 0) ? i : i - 1; goTo(SEGMENTS[j].a); });
-  $('next').addEventListener('click', function () { var i = segIdx(t); if (i < SEGMENTS.length - 1) goTo(SEGMENTS[i + 1].a); });
-  wave.addEventListener('click', function (e) {
-    if (e.detail === 0) return;
-    var rc = wave.getBoundingClientRect();
+
+  playBtn.addEventListener('click', () => playing ? pause() : play());
+
+  // ◀◀ : retour au début du segment, sauf si on vient d'y arriver.
+  $('prev').addEventListener('click', () => {
+    const i = segIdx(t);
+    goTo(SEGMENTS[(t - SEGMENTS[i].a > 1.5 || i === 0) ? i : i - 1].a);
+  });
+  // ▶▶ : segment suivant.
+  $('next').addEventListener('click', () => {
+    const i = segIdx(t);
+    if (i < SEGMENTS.length - 1) goTo(SEGMENTS[i + 1].a);
+  });
+  // Clic dans la bande : se placer à cette position.
+  wave.addEventListener('click', e => {
+    if (e.detail === 0) return;               // ignore le déclenchement au clavier
+    const rc = wave.getBoundingClientRect();
     goTo(Math.round(Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)) * TOTAL * 10) / 10);
   });
 
+  /* ================================================================
+     9. DÉPART
+     ================================================================ */
   render();
-  setTimeout(function () { scrollToSeg(segIdx(t), false); }, 300);
+  setTimeout(() => scrollToSeg(segIdx(t), false), 300);
+
 })();
 </script>
 </body>
