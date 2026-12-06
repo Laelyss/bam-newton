@@ -434,21 +434,32 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
       return;
     }
     if (locked) return;
-    let a = null;
+    let nt = null;                            // position que le texte impose à la bande
     if (pane.scrollTop >= pane.scrollHeight - pane.clientHeight - 2) {
       // Tout en bas du texte : la bande arrive elle aussi en fin de bande.
-      a = SEGMENTS[SEGMENTS.length - 1].a;
+      nt = SEGMENTS[SEGMENTS.length - 1].a;
     } else {
-      // Sinon : le dernier segment dont l'heure a franchi la ligne de lecture.
+      // Dernier segment dont l'heure a franchi la ligne de lecture, puis
+      // progression continue DANS le segment : le curseur et le karaoké
+      // glissent au fil du défilement au lieu de sauter de segment en segment.
       const line = pane.scrollTop + OFF + 18;
       const base = pane.getBoundingClientRect().top - pane.scrollTop;
       const wraps = pane.querySelectorAll('[data-t]');
+      let idx = -1;
       for (let j = 0; j < wraps.length; j++) {
-        if (wraps[j].getBoundingClientRect().top - base <= line) a = +wraps[j].dataset.t;
+        if (wraps[j].getBoundingClientRect().top - base <= line) idx = j;
         else break;
       }
+      if (idx >= 0) {
+        const top = wraps[idx].getBoundingClientRect().top - base;
+        const f = Math.max(0, Math.min(1, (line - top) / Math.max(1, wraps[idx].offsetHeight)));
+        nt = SEGMENTS[idx].a + f * (segEnd(idx) - SEGMENTS[idx].a);
+      }
     }
-    if (a !== null && a !== SEGMENTS[segIdx(t)].a) { if (playing) pause(); t = a; render(); }
+    if (nt === null || Math.abs(nt - t) < 0.05) return;
+    if (playing) pause();
+    t = nt;
+    render();
   });
 
   /* ================================================================
