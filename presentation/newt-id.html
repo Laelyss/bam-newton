@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   LECTEUR DE DICTÉE 
+   LECTEUR DE DICTÉE
    ========================================================= */
 
 /* Page-widget de taille fixe : aucun défilement au niveau du document
@@ -117,7 +117,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
           <span class="ld-h1">Enregistrement de dictée</span>
           <span class="ld-sub">Cabinet Albers — Baden bei Wien · Wol_07-143.wav</span>
         </div>
-        <span class="ld-time"><span data-ld="cur">02:17</span><span class="ld-tot"> / 03:21</span></span>
+        <span class="ld-time"><span data-ld="cur">00:00</span><span class="ld-tot"> / 03:21</span></span>
       </div>
     </div>
     <div class="ld-band">
@@ -147,7 +147,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
 (function () {
 
   /* ================================================================
-     1. CONTENU — la seule section à modifier pour changer la dictée
+     1. CONTENU — à modifier pour changer la dictée ici
      ================================================================ */
 
   // Durée totale simulée (en secondes). Pour brancher un vrai audio :
@@ -203,7 +203,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
     { a: 200, k: 'n', x: "[Clic.]" }
   ];
 
-  const START = 137;  // position affichée à l'ouverture (début du chapitre Surnaturel)
+  const START = 0;    // position affichée à l'ouverture : 0 = début de la bande
   const OFF = 56;     // le segment en cours se cale à cette distance du haut du texte
 
   // Vitesse de lecture simulée : 1 = temps réel, 1.25 = 25 % plus rapide,
@@ -251,7 +251,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
     const v = Math.abs(Math.sin(i * 1.7 + s) * Math.cos(i * .31 + s * 2)) * .8 + Math.abs(Math.sin(i * 5.3)) * .2;
     const t = i / 110 * TOTAL;
     const h = Math.round((i % 23 < 2 ? .08 : .15 + v * .85) * 100) + '%';
-    bars.push({ el: wave.appendChild(el('span', 'ld-bar', `height:${h}`)), t, c: chapAt(t).c });
+    bars.push({ el: wave.appendChild(el('span', 'ld-bar', `height:${h}`)), t, c: chapAt(t).c, last: null });
   }
 
   // Règle des minutes : graduation haute une fois sur trois, étiquettes tous les 30 s.
@@ -314,7 +314,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
 
   // Découpe le segment actif en mots surlignables au fil de la lecture.
   function karaoke(s) {
-    s.body.textContent = ''; s.words = [];
+    s.body.textContent = ''; s.words = []; s.lastK = null;
     (s.sg.p || [[s.sg.x]]).forEach(part => {
       const n = part[1] === 'n' || s.isN;
       part[0].split(/(\s+)/).forEach(w => {
@@ -345,9 +345,13 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
     const ai = segIdx(t), cur = chapAt(t);
 
     // temps + curseur + couleurs de la bande
+    // (une barre n'est retouchée que lorsque sa couleur change réellement)
     curEl.textContent = mm(t);
     ph.style.left = pct(t);
-    bars.forEach(b => { b.el.style.background = b.t <= t ? b.c : al(b.c, .3); });
+    bars.forEach(b => {
+      const c = b.t <= t ? b.c : al(b.c, .3);
+      if (b.last !== c) { b.el.style.background = c; b.last = c; }
+    });
 
     // accolade + étiquette du chapitre en cours
     // (ancrée à droite si le chapitre commence dans le dernier tiers)
@@ -383,15 +387,19 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
     }
 
     // mots du segment en cours : à venir / en cours (souligné) / dits
+    // (retouchés seulement quand le mot courant avance)
     const s = segEls[ai];
     if (s.words) {
       const p = Math.max(0, Math.min(.999, (t - s.sg.a) / (segEnd(ai) - s.sg.a)));
       const k = Math.floor(p * s.words.length);
-      s.words.forEach((w, j) => {
-        w.el.style.color = j === k ? s.c : j < k ? (w.n ? SOFT : SAID) : MUTED;
-        w.el.style.textDecoration = j === k ? 'underline' : 'none';
-        w.el.style.textDecorationColor = s.c;
-      });
+      if (k !== s.lastK) {
+        s.lastK = k;
+        s.words.forEach((w, j) => {
+          w.el.style.color = j === k ? s.c : j < k ? (w.n ? SOFT : SAID) : MUTED;
+          w.el.style.textDecoration = j === k ? 'underline' : 'none';
+          w.el.style.textDecorationColor = s.c;
+        });
+      }
     }
   }
 
@@ -449,10 +457,12 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
   function play() {
     clearInterval(iv);
     if (t >= TOTAL - 0.2) goTo(0);            // rejouer depuis le début
-    playing = true; render();
-    iv = setInterval(() => {
+    playing = true;
+    const t0 = t, depart = Date.now();        // le temps simulé est recalculé sur
+    render();                                 // l'horloge réelle : aucun ralenti,
+    iv = setInterval(() => {                  // même si un tick arrive en retard
       const before = segIdx(t);
-      t = Math.min(TOTAL, Math.round((t + 0.2 * VITESSE) * 10) / 10);
+      t = Math.min(TOTAL, t0 + (Date.now() - depart) / 1000 * VITESSE);
       render();
       const now = segIdx(t);
       if (now !== before) scrollToSeg(now, true);
