@@ -8,10 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   LECTEUR DE DICTÉE — Woller
+   LECTEUR DE DICTÉE 
    ========================================================= */
 
-/* Page-widget de taille fixe : overflow:hidden évite les
+/* Page-widget de taille fixe : aucun défilement au niveau du document
+   (tout se passe dans le panneau de texte). overflow:hidden évite les
    barres de défilement fantômes en cas de débordement d'un demi-pixel. */
 html, body { margin: 0; background: transparent; color-scheme: light; overflow: hidden; }
 
@@ -155,11 +156,12 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
   const TOTAL = 201;
 
   // Chapitres : n = nom, a/b = début et fin en secondes, c = couleur repère.
+  // Règle : contigus de 0 à TOTAL, coupes alignées sur des débuts de segments.
   const CHAPTERS = [
     { n: 'Ouverture',    a: 0,   b: 15,  c: '#646c6e' },
-    { n: 'Identité',     a: 15,  b: 28,  c: '#3f6f73' },
-    { n: 'Nature',       a: 28,  b: 34,  c: '#3f6b58' },
-    { n: 'Origines',     a: 34,  b: 52,  c: '#735a3c' },
+    { n: 'Identité',     a: 15,  b: 24,  c: '#3f6f73' },
+    { n: 'Origines',     a: 24,  b: 40,  c: '#735a3c' },
+    { n: 'Nature',       a: 40,  b: 52,  c: '#3f6b58' },
     { n: 'Interruption', a: 52,  b: 64,  c: '#6f6a5e' },
     { n: 'Parcours',     a: 64,  b: 94,  c: '#4d5f86' },
     { n: 'Profession',   a: 94,  b: 108, c: '#5a6a30' },
@@ -177,32 +179,36 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
   // Segments : a = début en secondes, ch = chapitre optionnel, x = texte.
   // Un segment peut avoir p : morceaux [texte, 'n' si bruit] à la place de x.
   const SEGMENTS = [
-    { a: 0,   k: 'n', x: "Le bruit d'un ruban adhésif qu'on arrache, puis un choc contre le bureau. Quelques feuilles sont tournées." },
-    { a: 6,   k: 'A', x: "Reprise des dossiers actifs après le transfert du cabinet à Baden. Huitième dossier. Ancien numéro : zéro-sept, cent quarante-trois." },
-    { a: 15,  k: 'A', ch: 'Identité', x: "Woller, avec deux L. Newton. Deuxième prénom, Hoki… Je l'épelle : H, O, K, apostrophe, E majuscule, E. Sexe masculin. Il se fait surnommer Newt." },
-    { a: 28,  k: 'A', ch: 'Nature', x: "Homme. Humain éthéré. Les circonstances ne sont pas au dossier." },
-    { a: 34,  k: 'A', ch: 'Origines', x: "Né le premier septembre mille neuf cent soixante-douze à Salamanca, sur la réserve seneca d'Allegany. Cinquante-quatre ans. Il est américain, de mère seneca. Son père est américain aussi, d'ascendance allemande ; le nom vient de là." },
-    { a: 52,  k: 'n', x: "Trois coups à la porte. Un roulement de chariot dans le couloir." },
+    { a: 0,   k: 'n', x: "[Adhésif arraché. Froissement de papier.]" },
+    { a: 6,   k: 'A', x: "Je reprends les dossiers actifs après le transfert du cabinet à Baden. Huitième dossier… Ancien numéro : zéro-sept, cent quarante-trois." },
+    { a: 15,  k: 'A', ch: 'Identité', x: "Newton Woller, avec deux L. Il se fait appeler Newt. Son deuxième prénom… Hoki. Je l'épelle : H, O, K, apostrophe, E majuscule, E. Homme, pronom « il »." },
+    { a: 24,  k: 'A', ch: 'Origines', x: "Né le premier septembre mille neuf cent soixante-douze à Salamanca, sur la réserve Seneca Allegany. Cinquante-quatre ans. Il est américain, d'origine seneca par sa mère et allemand par son père. Son père est également américain ; c'est de cette branche de la famille que vient le nom." },
+    { a: 40,  k: 'A', ch: 'Nature', x: "Il est humain, éthéré. Je n'ai rien consigné dans ce dossier sur les circonstances." },
+    { a: 52,  k: 'n', x: "[Trois coups. Un bruit de roulement dans la pièce.]" },
     { a: 55,  k: 'B', x: "Frau Doktor, les classeurs gris ?" },
     { a: 58,  k: 'A', x: "Contre le mur. Merci, Ilse." },
-    { a: 61,  k: 'n', x: "La porte se referme. Les roues s'éloignent." },
-    { a: 64,  k: 'A', ch: 'Parcours', x: "Alors… Je l'ai reçu pour la première fois en 2007, pour l'évaluation psychologique obligatoire à sa sortie de l'armée américaine. Engagé en 1989, parti après dix-huit ans de service. Avant les vingt ans requis, donc sans pension." },
-    { a: 87,  k: 'A', x: "L'obligation s'arrêtait à cette évaluation. Il est revenu ensuite de lui-même." },
-    { a: 94,  k: 'A', ch: 'Profession', x: "Depuis 2016, il vit à Vienne et travaille à son compte comme homme à tout faire. C'est le terme auquel il tient. Il refuse « artisan »." },
-    { a: 108, k: 'n', x: "Une tasse est reposée sur le bureau." },
-    { a: 111, k: 'A', ch: 'Aparté', x: "Je continue de trouver que c'est du gâchis. Enfin… ce n'est pas à moi d'en juger." },
-    { a: 119, k: 'A', ch: 'Ressources', x: "Côté finances, il s'en sort. Il n'a pas l'air de manquer de quoi que ce soit, sans rouler sur l'or non plus. Une partie de ses chantiers ne passe pas par les impôts. Il ne s'en cache pas spécialement, et je ne suis pas son contrôleur fiscal." },
-    { a: 137, k: 'A', ch: 'Surnaturel', x: "Il est également chasseur dans le monde surnaturel. Je n'ai toujours aucune précision sur ce qu'il chasse : lorsqu'il en parle, il s'en tient aux questions pratiques. S'il s'agit de vampires, je doute que beaucoup de sorciers lui en tiennent rigueur. Moi la première, probablement." },
-    { a: 162, k: 'A', x: "Il a toujours travaillé seul. Enfin, c'était le cas. Depuis quelque temps, quand il parle de chasse, il dit « on ». Avant, il disait « je »." },
-    { a: 174, k: 'A', ch: 'Famille', x: "Il est célibataire. Sa fille, Gwen, a vingt-neuf ans maintenant." },
-    { a: 182, k: 'n', x: "Un petit rire." },
+    { a: 61,  k: 'n', x: "[Fermeture de porte.]" },
+    { a: 64,  k: 'A', ch: 'Parcours', x: "Alors… Je l'ai reçu pour la première fois en 2007, à sa sortie de l'armée américaine, pour l'évaluation psychologique obligatoire. Il s'était engagé en 1989 et venait de quitter l'armée après dix-huit ans de service. Deux ans avant de pouvoir toucher une pension." },
+    { a: 87,  k: 'A', x: "L'obligation se limitait à cette évaluation. Il est revenu de lui-même par la suite." },
+    { a: 94,  k: 'A', ch: 'Profession', x: "Depuis 2016, il vit à Vienne, dans le quartier de (à compléter). Il travaille à son compte et se présente comme homme à tout faire. Il tient à cette formule et refuse de préciser davantage." },
+    { a: 108, k: 'n', x: "[Tintement de tasse.]" },
+    { a: 111, k: 'A', ch: 'Aparté', x: "Avec ses compétences, je continue de trouver que c'est du gâchis. Enfin… c'est son choix." },
+    { a: 119, k: 'A', ch: 'Ressources', x: "Financièrement, il semble vivre correctement, sans être particulièrement aisé. Personnellement, je doute qu'il déclare l'intégralité de ses revenus. Cela reste une supposition." },
+    { a: 137, k: 'A', ch: 'Surnaturel', x: "Il est également chasseur. Il m'en parle surtout pour des questions pratiques et reste beaucoup moins précis sur ce qu'il chasse. À ma connaissance, il travaille à son compte, sans appartenir à une organisation." },
+    { a: 162, k: 'A', x: "Cela dit, j'ai remarqué un changement depuis quelque temps : lorsqu'il parle de chasse, il emploie « on ». Jusqu'ici, c'était toujours « je ». Il faudra que je lui demande s'il s'est associé à quelqu'un." },
+    { a: 174, k: 'A', ch: 'Famille', x: "Il est célibataire. Sa fille, Odessa, a vingt-neuf ans maintenant…" },
+    { a: 182, k: 'n', x: "[Rire bref.]" },
     { a: 184, k: 'A', x: "Ça ne me rajeunit pas." },
-    { a: 187, k: 'A', ch: 'Suivi', p: [["Prochain rendez-vous à fixer en janvier. "], ["[Le stylo tapote la chemise.]", 'n'], [" Revenir sur le sommeil. Il élude chaque fois, ce qui veut dire qu'il n'y a pas d'amélioration."]] },
-    { a: 200, k: 'n', x: "Clic." }
+    { a: 187, k: 'A', ch: 'Suivi', p: [["Prévoir le prochain rendez-vous en janvier. "], ["[Le stylo tapote la chemise.]", 'n'], [" Et reprendre la question du sommeil. Il élude chaque fois que je l'aborde ; je doute que ce soit parce qu'il dort mieux."]] },
+    { a: 200, k: 'n', x: "[Clic.]" }
   ];
 
   const START = 137;  // position affichée à l'ouverture (début du chapitre Surnaturel)
   const OFF = 56;     // le segment en cours se cale à cette distance du haut du texte
+
+  // Vitesse de lecture simulée : 1 = temps réel, 1.25 = 25 % plus rapide,
+  // 1.5 = une fois et demie plus vite. Le karaoké et la bande accélèrent ensemble.
+  const VITESSE = 1.25;
 
   // Couleurs utilisées en JS (miroir des variables CSS de .ld).
   const INK = '#24292b', SAID = '#1d2123', SOFT = '#4a5153', MUTED = '#5f6668';
@@ -293,7 +299,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
     pane.appendChild(wrap);
     return { sg, wrap, btn, st, sx, body, isN, c: chapAt(sg.a).c, words: null };
   });
-  pane.appendChild(el('p', 'ld-end', null, 'Fin de bande · 03:21'));
+  pane.appendChild(el('p', 'ld-end', null, 'Fin de bande · ' + mm(TOTAL)));
 
   /* ================================================================
      5. TEXTE : affichage simple ou karaoké (segment en cours)
@@ -446,7 +452,7 @@ html, body { margin: 0; background: transparent; color-scheme: light; overflow: 
     playing = true; render();
     iv = setInterval(() => {
       const before = segIdx(t);
-      t = Math.min(TOTAL, Math.round((t + 0.2) * 10) / 10);
+      t = Math.min(TOTAL, Math.round((t + 0.2 * VITESSE) * 10) / 10);
       render();
       const now = segIdx(t);
       if (now !== before) scrollToSeg(now, true);
